@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="page_background">#101923</color>
+    <color name="surface">#202B35</color>
+    <color name="ink">#F2E8D0</color>
+    <color name="muted">#A8B1B9</color>
+    <color name="primary">#FFD55A</color>
+    <color name="primary_dark">#C69427</color>
+    <color name="accent_green">#90E878</color>
+    <color name="accent_orange">#E78A49</color>
+    <color name="soft_blue">#1E3850</color>
+    <color name="soft_green">#263F32</color>
+    <color name="soft_orange">#493427</color>
+    <color name="nav_tint">#F2E8D0</color>
+    <color name="outline">#596675</color>
+    <color name="arcade_blue_top">#10263A</color>
+    <color name="arcade_blue_mid">#24516B</color>
+    <color name="arcade_blue_bottom">#142A3D</color>
+    <color name="arcade_panel">#27323C</color>
+    <color name="arcade_gold">#FFD55A</color>
+    <color name="arcade_cyan">#62DDF2</color>
+    <color name="arcade_violet">#C49BFF</color>
+    <color name="arcade_shadow">#080E15</color>
+    <color name="nav_unselected">#87929E</color>
+</resources>

@@ -1,0 +1,70 @@
+package com.example.tabunganpintar.data
+
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "active_session")
+data class SessionEntity(
+    @PrimaryKey val id: Int = 1,
+    val sessionId: String,
+    val phase: String,
+    val month: Int,
+    val currentDay: Int,
+    val dayRemainingMs: Long,
+    val cash: Long,
+    val savings: Long,
+    val quizIndex: Int,
+    val quizScore: Int,
+    val selectedAnswer: Int?,
+    val clickIncome: Long,
+    val clicksThisMonth: Int,
+    val incomeThisMonth: Long,
+    val needsThisMonth: Long,
+    val createdAtMillis: Long,
+    val updatedAtMillis: Long
+)
+
+@Entity(
+    tableName = "month_records",
+    indices = [Index(value = ["sessionId", "month"], unique = true)]
+)
+data class MonthRecordEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val sessionId: String,
+    val month: Int,
+    val quizScore: Int,
+    val income: Long,
+    val needs: Long,
+    val clickIncome: Long,
+    val clicks: Int,
+    val saved: Long,
+    val savingsAfter: Long,
+    val cashAfter: Long,
+    val deficitLoanPrincipal: Long,
+    val deficitLoanTotal: Long,
+    val completedAtMillis: Long
+)
+
+@Entity(tableName = "incremental_state")
+data class IncrementalStateEntity(
+    @PrimaryKey val id: Int = 1,
+    val balance: Long,
+    val totalEarned: Long,
+    val totalSpent: Long,
+    val manualClicks: Long,
+    val gambleSpins: Long,
+    val gambleStake: Long,
+    val gamblePayout: Long,
+    val scriptedWinsUsed: Int,
+    val hasDoubleClick: Boolean,
+    val vipUnlocked: Boolean,
+    val jackpotUpgrade: Boolean,
+    val lastUpdatedAtMillis: Long
+)
+
+@Entity(tableName = "producer_counts")
+data class ProducerEntity(
+    @PrimaryKey val producerId: String,
+    val count: Int
+)

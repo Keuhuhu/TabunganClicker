@@ -1,0 +1,8 @@
+<resources>
+    <dimen name="page_horizontal_padding">18dp</dimen>
+    <dimen name="space_small">8dp</dimen>
+    <dimen name="space_medium">14dp</dimen>
+    <dimen name="card_corner_small">14dp</dimen>
+    <dimen name="card_corner_large">20dp</dimen>
+    <dimen name="stroke_width">1dp</dimen>
+</resources>
