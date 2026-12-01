@@ -1,5 +1,6 @@
 package com.example.tabunganpintar.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -60,7 +61,8 @@ data class IncrementalStateEntity(
     val hasDoubleClick: Boolean,
     val vipUnlocked: Boolean,
     val jackpotUpgrade: Boolean,
-    val lastUpdatedAtMillis: Long
+    val lastUpdatedAtMillis: Long,
+    @ColumnInfo(defaultValue = "0") val lastLocationBonusAtMillis: Long = 0
 )
 
 @Entity(tableName = "producer_counts")

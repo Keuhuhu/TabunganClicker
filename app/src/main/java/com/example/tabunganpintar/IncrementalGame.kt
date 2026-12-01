@@ -17,7 +17,8 @@ data class IncrementalGameState(
     val hasDoubleClick: Boolean = false,
     val vipUnlocked: Boolean = false,
     val jackpotUpgrade: Boolean = false,
-    val lastUpdatedAtMillis: Long = 0
+    val lastUpdatedAtMillis: Long = 0,
+    val lastLocationBonusAtMillis: Long = 0
 ) {
     fun toEntity() = IncrementalStateEntity(
         balance = balance,
@@ -31,14 +32,14 @@ data class IncrementalGameState(
         hasDoubleClick = hasDoubleClick,
         vipUnlocked = vipUnlocked,
         jackpotUpgrade = jackpotUpgrade,
-        lastUpdatedAtMillis = lastUpdatedAtMillis
+        lastUpdatedAtMillis = lastUpdatedAtMillis,
+        lastLocationBonusAtMillis = lastLocationBonusAtMillis
     )
 
     companion object {
         const val STARTING_BALANCE = 500_000L
         const val CLICK_INCOME = 15_000L
         const val OFFLINE_CAP_MS = 8 * 60 * 60 * 1000L
-
         fun from(entity: IncrementalStateEntity) = IncrementalGameState(
             balance = entity.balance,
             totalEarned = entity.totalEarned,
@@ -51,7 +52,8 @@ data class IncrementalGameState(
             hasDoubleClick = entity.hasDoubleClick,
             vipUnlocked = entity.vipUnlocked,
             jackpotUpgrade = entity.jackpotUpgrade,
-            lastUpdatedAtMillis = entity.lastUpdatedAtMillis
+            lastUpdatedAtMillis = entity.lastUpdatedAtMillis,
+            lastLocationBonusAtMillis = entity.lastLocationBonusAtMillis
         )
     }
 }
@@ -87,15 +89,23 @@ object IncrementalGame {
     const val JACKPOT_COST = 250_000L
     val regularStakes = listOf(50_000L, 100_000L, 200_000L)
 
+    fun multiplyIncome(amount: Long, multiplier: Int): Long =
+        safeMultiply(amount, multiplier.coerceAtLeast(1).toLong())
+
     fun passiveIncomePerSecond(owned: Map<String, Int>): Long = producers.fold(0L) { total, spec ->
         safeAdd(total, spec.incomePerSecond * (owned[spec.id] ?: 0).toLong())
     }
 
-    fun accrue(state: IncrementalGameState, owned: Map<String, Int>, now: Long): Pair<IncrementalGameState, Long> {
+    fun accrue(
+        state: IncrementalGameState,
+        owned: Map<String, Int>,
+        now: Long,
+        incomeMultiplier: Int = 1
+    ): Pair<IncrementalGameState, Long> {
         if (state.lastUpdatedAtMillis <= 0L) return state.copy(lastUpdatedAtMillis = now) to 0L
         val elapsed = (now - state.lastUpdatedAtMillis).coerceAtLeast(0L).coerceAtMost(IncrementalGameState.OFFLINE_CAP_MS)
         val seconds = elapsed / 1_000L
-        val amount = safeMultiply(passiveIncomePerSecond(owned), seconds)
+        val amount = multiplyIncome(safeMultiply(passiveIncomePerSecond(owned), seconds), incomeMultiplier)
         return state.copy(
             balance = safeAdd(state.balance, amount),
             totalEarned = safeAdd(state.totalEarned, amount),
@@ -103,8 +113,9 @@ object IncrementalGame {
         ) to amount
     }
 
-    fun click(state: IncrementalGameState): IncrementalGameState {
-        val reward = if (state.hasDoubleClick) IncrementalGameState.CLICK_INCOME * 2 else IncrementalGameState.CLICK_INCOME
+    fun click(state: IncrementalGameState, incomeMultiplier: Int = 1): IncrementalGameState {
+        val baseReward = if (state.hasDoubleClick) IncrementalGameState.CLICK_INCOME * 2 else IncrementalGameState.CLICK_INCOME
+        val reward = multiplyIncome(baseReward, incomeMultiplier)
         return state.copy(
             balance = safeAdd(state.balance, reward),
             totalEarned = safeAdd(state.totalEarned, reward),
@@ -138,7 +149,12 @@ object IncrementalGame {
         )
     }
 
-    fun gamble(state: IncrementalGameState, stake: Long, random: Double = Math.random()): Pair<IncrementalGameState, GambleResult>? {
+    fun gamble(
+        state: IncrementalGameState,
+        stake: Long,
+        random: Double = Math.random(),
+        incomeMultiplier: Int = 1
+    ): Pair<IncrementalGameState, GambleResult>? {
         val stakes = if (state.vipUnlocked) regularStakes + 1_000_000L else regularStakes
         if (stake !in stakes || state.balance < stake) return null
         val scripted = state.scriptedWinsUsed < 2
@@ -148,11 +164,12 @@ object IncrementalGame {
             random < if (state.jackpotUpgrade) 0.98 else 0.99 -> "Menang 2×"
             else -> "Jackpot 10×"
         }
-        val payout = when (outcome) {
+        val basePayout = when (outcome) {
             "Bonus pembuka 2×", "Menang 2×" -> stake * 2
             "Jackpot 10×" -> stake * 10
             else -> 0L
         }
+        val payout = multiplyIncome(basePayout, incomeMultiplier)
         val result = GambleResult(stake, payout, outcome, scripted)
         return state.copy(
             balance = safeAdd(state.balance - stake, payout),

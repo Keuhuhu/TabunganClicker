@@ -1,9 +1,12 @@
 package com.example.tabunganpintar
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
@@ -23,6 +26,9 @@ import kotlinx.coroutines.flow.asStateFlow
 class MainActivity : AppCompatActivity() {
     private lateinit var repository: GameRepository
     private lateinit var bottomNavigation: BottomNavigationView
+    private lateinit var campusLocationMonitor: CampusLocationMonitor
+    var campusLocationStatus: CampusLocationCheck = CampusLocationCheck.Off
+        private set
     private val databaseDispatcher = Dispatchers.IO.limitedParallelism(1)
     private var lastPersistedStateAtMillis = 0L
     var gameState: IncrementalGameState? = null
@@ -34,7 +40,11 @@ class MainActivity : AppCompatActivity() {
     val gameSnapshots = mutableGameSnapshot.asStateFlow()
 
     val ownedProducers: Map<String, Int> get() = producerCounts
-    val passiveIncomePerSecond: Long get() = IncrementalGame.passiveIncomePerSecond(producerCounts)
+    val incomeMultiplier: Int
+        get() = if (campusLocationStatus is CampusLocationCheck.OnCampus) 2 else 1
+    val campusLocationMonitoring: Boolean get() = campusLocationMonitor.isRunning
+    val passiveIncomePerSecond: Long
+        get() = IncrementalGame.multiplyIncome(IncrementalGame.passiveIncomePerSecond(producerCounts), incomeMultiplier)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,6 +57,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         bottomNavigation = findViewById(R.id.bottomNavigation)
+        campusLocationMonitor = CampusLocationMonitor(this, ::onCampusLocationStatusChanged)
         repository = GameRepository(GameDatabase.get(this).gameDao())
         bottomNavigation.setOnItemSelectedListener { item ->
             when (item.itemId) {
@@ -82,6 +93,12 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        if (GamePreferences.campusBoostEnabled(this)) {
+            val fineGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED
+            if (fineGranted) campusLocationMonitor.start()
+            else onCampusLocationStatusChanged(CampusLocationCheck.PermissionUnavailable)
+        }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
@@ -92,10 +109,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onStop() {
+        if (campusLocationMonitor.isRunning) campusLocationMonitor.stop()
+        super.onStop()
+    }
+
     suspend fun tick() {
         val old = gameState ?: return
         val now = System.currentTimeMillis()
-        val (updated, income) = IncrementalGame.accrue(old, producerCounts, now)
+        val (updated, income) = IncrementalGame.accrue(old, producerCounts, now, incomeMultiplier)
         if (updated.lastUpdatedAtMillis != old.lastUpdatedAtMillis) {
             gameState = updated
             if (income > 0 && now - lastPersistedStateAtMillis >= STATE_SAVE_INTERVAL_MS) saveStateOnly()
@@ -105,7 +127,7 @@ class MainActivity : AppCompatActivity() {
 
     suspend fun tapWork() {
         accrueBeforeAction()
-        gameState = IncrementalGame.click(gameState ?: return)
+        gameState = IncrementalGame.click(gameState ?: return, incomeMultiplier)
         saveStateOnly()
         publishSnapshot()
     }
@@ -130,16 +152,47 @@ class MainActivity : AppCompatActivity() {
 
     suspend fun placeBet(stake: Long): GambleResult? {
         accrueBeforeAction()
-        val result = IncrementalGame.gamble(gameState ?: return null, stake) ?: return null
+        val result = IncrementalGame.gamble(
+            gameState ?: return null,
+            stake,
+            incomeMultiplier = incomeMultiplier
+        ) ?: return null
         gameState = result.first
         saveStateOnly()
         publishSnapshot()
         return result.second
     }
 
+    fun startCampusIncomeBoost(): Boolean {
+        GamePreferences.setCampusBoostEnabled(this, true)
+        return campusLocationMonitor.start()
+    }
+
+    fun stopCampusIncomeBoost() {
+        GamePreferences.setCampusBoostEnabled(this, false)
+        campusLocationMonitor.stop()
+    }
+
+    private fun onCampusLocationStatusChanged(status: CampusLocationCheck) {
+        if (campusLocationStatus == status) return
+        val previousMultiplier = incomeMultiplier
+        val oldState = gameState
+        if (oldState != null) {
+            gameState = IncrementalGame.accrue(
+                oldState,
+                producerCounts,
+                System.currentTimeMillis(),
+                previousMultiplier
+            ).first
+        }
+        campusLocationStatus = status
+        publishSnapshot()
+        if (gameReady) lifecycleScope.launch { saveStateOnly() }
+    }
+
     private suspend fun accrueBeforeAction() {
         val old = gameState ?: return
-        val (updated, _) = IncrementalGame.accrue(old, producerCounts, System.currentTimeMillis())
+        val (updated, _) = IncrementalGame.accrue(old, producerCounts, System.currentTimeMillis(), incomeMultiplier)
         gameState = updated
     }
 
@@ -161,7 +214,9 @@ class MainActivity : AppCompatActivity() {
         mutableGameSnapshot.value = GameSnapshot(
             state = state,
             producerCounts = producerCounts.toMap(),
-            passiveIncomePerSecond = IncrementalGame.passiveIncomePerSecond(producerCounts)
+            passiveIncomePerSecond = passiveIncomePerSecond,
+            incomeMultiplier = incomeMultiplier,
+            campusLocationStatus = campusLocationStatus
         )
     }
 
@@ -189,5 +244,7 @@ class MainActivity : AppCompatActivity() {
 data class GameSnapshot(
     val state: IncrementalGameState,
     val producerCounts: Map<String, Int>,
-    val passiveIncomePerSecond: Long
+    val passiveIncomePerSecond: Long,
+    val incomeMultiplier: Int,
+    val campusLocationStatus: CampusLocationCheck
 )
