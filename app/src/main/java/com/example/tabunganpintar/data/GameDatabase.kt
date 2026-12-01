@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [SessionEntity::class, MonthRecordEntity::class, IncrementalStateEntity::class, ProducerEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class GameDatabase : RoomDatabase() {
@@ -23,7 +23,7 @@ abstract class GameDatabase : RoomDatabase() {
                 context.applicationContext,
                 GameDatabase::class.java,
                 "tabungan_pintar.db"
-            ).addMigrations(MIGRATION_1_2).build().also { instance = it }
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
         }
 
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -35,6 +35,14 @@ abstract class GameDatabase : RoomDatabase() {
                     hasDoubleClick INTEGER NOT NULL, vipUnlocked INTEGER NOT NULL, jackpotUpgrade INTEGER NOT NULL,
                     lastUpdatedAtMillis INTEGER NOT NULL, PRIMARY KEY(id))""")
                 db.execSQL("CREATE TABLE IF NOT EXISTS producer_counts (producerId TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY(producerId))")
+            }
+        }
+
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE incremental_state ADD COLUMN lastLocationBonusAtMillis INTEGER NOT NULL DEFAULT 0"
+                )
             }
         }
     }
