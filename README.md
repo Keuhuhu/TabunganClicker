@@ -4,10 +4,13 @@ Game incremental native Kotlin dengan Android Views/XML untuk UAS Pemrograman Be
 
 Tampilan memakai panel arcade dengan sudut membulat, garis aksen, dan teks pixel selektif untuk judul serta saldo. Shop memakai RecyclerView yang dapat digulir sendiri; nominal disingkat seperti Rp945K atau Rp1Jt, sementara perhitungan menyimpan nilai Rupiah penuh.
 
+Setiap usaha dan upgrade memiliki simbol pixel unik yang digambar langsung di Android Canvas. Ikon tidak memakai huruf, angka, emoji, atau aset eksternal; nama, efek, harga, dan jumlah tetap ditampilkan sebagai teks.
+
 ## Fitur
 
-- Ketuk celengan untuk mendapat saldo; usaha dan peningkatan menambah laju permainan.
+- Ketuk celengan untuk mendapat saldo; 15 usaha dan 10 peningkatan menambah laju permainan. Koin Keberuntungan menambah Rp10.000 per ketukan, Celengan Baja memperbesar hasil ketukan 50%, dan beberapa peningkatan lain menambah pemasukan, diskon, atau perlindungan.
 - Pendapatan offline dihitung paling lama delapan jam.
+- Harga dasar usaha 20% lebih rendah dari rancangan awal. Dengan saldo awal Rp500.000, pemain dapat langsung membeli dua Uang Jajan. Harga pembelian usaha sejenis berikutnya naik 10% secara majemuk.
 - Meja judi menggunakan saldo virtual saja.
 - Buff GPS opsional menggandakan pemasukan aktif menjadi 2× di area UNSRI Indralaya atau Bukit Besar. Buff berlaku untuk hasil ketukan, pemasukan produsen, dan hadiah judi. Nilai taruhan dan kekalahan tidak digandakan.
 - Pemain menyalakan pemantauan lewat tombol layar Main. Izin lokasi baru diminta saat tombol ditekan. Lokasi hanya diperiksa selama aplikasi terbuka; fix harus berusia maksimal 30 detik dan akurat hingga 100 meter. Saat berada di luar area atau lokasi tidak valid, pemasukan kembali 1×. Pemasukan offline tidak memakai pengali lokasi.

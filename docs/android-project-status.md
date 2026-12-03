@@ -1,57 +1,82 @@
 # Status proyek Android
 
-**Diperbarui:** 1 Desember 2026  
-**Sumber status tunggal:** status game web dicatat terpisah di project-status.md.
+**Diperbarui:** 2 Desember 2026
+**Sumber status tunggal:** status game web ada di `../docs/project-status.md` dan tetap terpisah.
 
 ## Ringkasan
 
-Port Android adalah game incremental native dengan layar Main, Usaha, Statistik, dan Meja Judi. Fitur yang telah ditambahkan mencakup Shop RecyclerView, preferensi animasi, share statistik via Intent, serta buff GPS opsional yang menggandakan pemasukan aktif di area UNSRI Indralaya atau Bukit Besar.
+Port Android adalah game incremental native dengan layar Main, Usaha, Statistik, dan Meja Judi. Katalog live kini berisi 15 usaha dan 10 upgrade. Untuk membuat awal permainan lebih ramah, biaya dasar semua usaha diturunkan 20% dari rancangan sebelumnya; saldo awal Rp500.000 cukup untuk membeli dua Uang Jajan. Harga usaha sejenis berikutnya tetap naik majemuk 10%. Upgrade baru tersimpan melalui migrasi Room versi 3→4.
 
-Perubahan buff GPS 2× berhasil dikompilasi dalam build debug pada 1 Desember. Belum ada pemeriksaan runtime di emulator/perangkat untuk perilaku buff, izin, lokasi, dan migrasi Room. Migrasi Room versi 2→3 juga belum diuji pada database berisi data.
-
-Pengguna sebelumnya melaporkan pemeriksaan manual loop inti berhasil. Perangkat/API dan bukti langkah tidak dicatat, sehingga laporan itu tidak dianggap sebagai verifikasi fitur baru.
+Perubahan katalog dan ekonomi ini belum diverifikasi di emulator. Build debug terbaru dicatat setelah pemeriksaan selesai di bagian Hasil pemeriksaan. Room sudah memiliki migrasi 3→4 di source, tetapi belum dicoba terhadap database lama yang memiliki progres.
 
 ## Kondisi source
 
 | Area | Status | Bukti dan batas |
 |---|---|---|
-| Platform dan loop incremental | Source tersedia | Kotlin, XML, Room, empat layar; saldo awal Rp500.000, klik Rp15.000, empat usaha, upgrade, judi virtual, dan offline cap 8 jam. |
-| Shop RecyclerView | Source dan build lulus | RecyclerView + ListAdapter/DiffUtil dengan daftar produsen dan upgrade. Pengguliran dan binding saldo/harga belum diuji runtime. |
-| Preferensi animasi | Source dan build lulus | SharedPreferences, default aktif; switch berada di Statistik. Restart dan penghormatan seluruh animasi belum diuji runtime. |
-| Share statistik | Source dan build lulus | ACTION_SEND text/plain melalui chooser. Payload tidak memuat nama, email, atau lokasi; chooser belum diuji di perangkat. |
-| Buff GPS 2× | Source dan build lulus | Saat aktif di foreground dengan fix berusia maksimal 30 detik dan akurasi maksimal 100m di area kampus, pengali berlaku pada klik, pemasukan produsen, dan hadiah judi. Taruhan, kerugian, dan pemasukan offline tidak dikalikan. Pengujian lokasi, izin, status gagal, dan runtime belum dilakukan. |
-| Privasi lokasi | Source diperiksa | Opt-in disimpan di SharedPreferences. Monitoring dihentikan saat Activity masuk background. Koordinat tidak disimpan atau dikirim. Pemeriksaan jaringan/runtime belum dilakukan. |
-| Room dan migrasi | Source dan build lulus | Database v3. Kolom timestamp bonus lama tetap ada untuk kompatibilitas tetapi tidak dipakai. Migrasi versi 2 berisi progres belum diuji. |
-| UI arcade | Source tersedia | Box bersudut membulat, teks pixel selektif, shop ringkas K/Jt/M/T, animasi yang dapat dimatikan. Tampilan setelah fitur baru belum diperiksa. |
-| Backend | Tidak ada | APK tetap offline; tidak login, memakai Supabase, atau sinkron progres dengan web. |
-| Uji perangkat | Belum dilakukan untuk fitur baru | Tidak ada pemeriksaan emulator/perangkat dalam pekerjaan ini. |
+| Game incremental | Source diperluas | 15 usaha, 10 upgrade, klik manual, pemasukan pasif, statistik, offline income, dan judi saldo virtual. Runtime belum diperiksa. |
+| Ekonomi awal | Source diperbarui | Saldo awal Rp500.000; Uang Jajan kini berharga Rp200.000; biaya dasar turun 20%, harga berulang naik 10%. Save lama mempertahankan jumlah empat usaha lama melalui ID yang sama. |
+| Shop RecyclerView | Source tersedia | 15 usaha dan 10 upgrade disajikan dalam daftar dengan scroll sendiri. Status kepemilikan dan harga telah diikat ke state game. Scroll/binding belum diperiksa runtime. |
+| Ikon Shop | Source diperbarui | Dua puluh lima simbol pixel unik digambar pada Canvas; badge angka/kata diganti dan nama item tetap tersedia untuk aksesibilitas. Belum diperiksa secara visual di emulator. |
+| Upgrade dan persistensi | Source tersedia | Tujuh upgrade baru masuk ke entity dan migrasi Room 3→4. Penyimpanan setelah dibeli belum diuji di perangkat. |
+| Preferensi animasi | Source tersedia | SharedPreferences, aktif secara default; restart belum diuji. |
+| Share statistik | Source tersedia | ACTION_SEND text/plain melalui chooser; chooser belum diuji di perangkat. |
+| Buff GPS 2× | Source tersedia | Fix segar dan akurat di area UNSRI Indralaya/Bukit Besar menggandakan klik, income aktif, dan payout judi. Kondisi gagal, izin, dan lokasi fisik belum diuji. |
+| Privasi lokasi | Source diperiksa | Opt-in lokal; monitoring berhenti saat Activity masuk background. Koordinat tidak disimpan/dikirim. Pemeriksaan runtime/network belum dilakukan. |
+| Room dan migrasi | Source diperbarui | Database v4, termasuk kolom upgrade baru. Rantai migrasi 1→2→3→4 belum diuji pada database berisi data. |
+| Backend | Tidak ada | APK tetap offline; tanpa akun, Supabase, atau sinkron progres web. |
+| Uji perangkat | Belum dilakukan untuk perubahan terbaru | Belum ada catatan emulator/perangkat untuk katalog, upgrade, atau GPS. |
+
+## Katalog usaha
+
+Pendapatan menunjukkan hasil per unit per detik. Biaya adalah biaya dasar unit pertama sebelum diskon; harga berikutnya dikali 1,10 untuk setiap unit yang sudah dimiliki.
+
+| # | Usaha | Biaya awal | Pendapatan |
+|---:|---|---:|---:|
+| 1 | Uang Jajan | Rp200.000 | Rp1.000/detik |
+| 2 | Jasa Titip Kantin | Rp2.000.000 | Rp15.000/detik |
+| 3 | Rental Charger | Rp20.000.000 | Rp200.000/detik |
+| 4 | Risol Mayo | Rp200.000.000 | Rp2.500.000/detik |
+| 5 | Warung Mi Instan | Rp400.000.000 | Rp5.000.000/detik |
+| 6 | Laundry Sepatu | Rp1.000.000.000 | Rp12.500.000/detik |
+| 7 | Minimarket Kampus | Rp2.400.000.000 | Rp30.000.000/detik |
+| 8 | Usaha Kos | Rp6.000.000.000 | Rp75.000.000/detik |
+| 9 | Perusahaan Perbankan | Rp14.400.000.000 | Rp180.000.000/detik |
+| 10 | Tambang Batu Bara | Rp36.000.000.000 | Rp450.000.000/detik |
+| 11 | Kilang Minyak | Rp88.000.000.000 | Rp1.100.000.000/detik |
+| 12 | Armada Kapal Kargo | Rp220.000.000.000 | Rp2.750.000.000/detik |
+| 13 | Imperium Perputaran Uang | Rp560.000.000.000 | Rp7.000.000.000/detik |
+| 14 | Tambang Asteroid | Rp1.400.000.000.000 | Rp17.500.000.000/detik |
+| 15 | Mesin Waktu | Rp3.600.000.000.000 | Rp45.000.000.000/detik |
+
+## Upgrade
+
+| Upgrade | Harga | Efek source |
+|---|---:|---|
+| Kerja Ganda | Rp1.000.000 | Klik menghasilkan 2× uang |
+| Akses Meja VIP | Rp350.000 | Membuka taruhan Rp1.000.000 |
+| Peluang Jackpot ×2 | Rp250.000 | Peluang jackpot menjadi 2% |
+| Autotap Kucing | Rp2.500.000 | Income setara klik dasar setiap 10 detik |
+| Celengan Baja | Rp2.000.000 | Nilai klik naik 50% |
+| Kasir 24 Jam | Rp10.000.000 | Pendapatan produsen naik 25% |
+| Kartu Diskon Grosir | Rp5.000.000 | Biaya produsen turun 15% |
+| Mesin Waktu DIY | Rp20.000.000 | Batas income offline bertambah 2 jam |
+| Asuransi Boncos | Rp4.000.000 | Mengembalikan 25% taruhan ketika kalah |
+| Koin Keberuntungan | Rp2.000.000 | Menambah Rp10.000 untuk setiap klik |
 
 ## Hasil pemeriksaan
 
 | Tanggal | Pemeriksaan | Hasil |
 |---|---|---|
-| 1 Des 2026 | assembleDebug dengan Gradle 9.6, tanpa configuration cache, daemon tunggal, dan compiler Kotlin in-process | BUILD SUCCESSFUL dalam 1 menit 32 detik; APK debug berhasil dibuat. Kompilator memberi warning bahwa LocationProvider dan OUT_OF_SERVICE deprecated pada Android API; tidak menghentikan build. |
-| 1 Des 2026 | Pemeriksaan source dan dokumentasi Android | Perubahan buff lama sekali klaim diganti dengan multiplier aktif; dokumentasi Android diperbarui. Tidak ada perubahan pada src/ atau styles/ game web. Perubahan .idea yang sudah ada dipertahankan. |
-| Sebelum 1 Des 2026 | Uji loop inti manual | Pengguna melaporkan lulus; perangkat, API, dan catatan langkah tidak tersedia. |
-| Menunggu | Share, toggle animasi, Shop RecyclerView, buff GPS, migrasi v2→v3 | Belum diuji di emulator/perangkat. |
+| 2 Des 2026 | `assembleDebug` setelah ikon Shop pixel diterapkan | BUILD SUCCESSFUL dalam 57 detik; APK debug dibuat di `app/build/outputs/apk/debug/app-debug.apk`. Build hanya memeriksa kompilasi, bukan perilaku visual runtime atau migrasi data lama. |
+| Sebelum 1 Des 2026 | Uji loop inti manual | Pengguna melaporkan lulus; perangkat, API, dan langkah uji tidak dicatat. |
 
 ## Pekerjaan berikutnya
 
-1. Uji di perangkat: izin lokasi baru ditanya setelah tombol ditekan; penolakan tetap memungkinkan bermain; GPS mati, lokasi tidak akurat, fix lama, atau di luar kampus membuat pengali 1×.
-2. Dengan lokasi kampus valid, periksa klik, pendapatan produsen, dan pembayaran kemenangan judi tepat 2×. Pastikan biaya taruhan, kerugian, dan pendapatan offline tidak ikut berlipat.
-3. Uji aplikasi masuk background lalu kembali: pemantauan harus berhenti di background, pilihan opt-in bertahan, dan pemantauan berlanjut hanya saat Activity foreground.
-4. Uji Room pada database v2 berisi progres; saldo/upgrade/usaha harus bertahan dan kolom bonus lama tidak mengubah saldo.
-5. Uji Shop scroll terpisah, status pembelian dan biaya; uji switch animasi setelah pindah layar dan restart.
-6. Uji Intent chooser dan pastikan hanya ringkasan statistik yang muncul.
-7. Periksa layout di ponsel potret kecil/besar serta build APK debug untuk demo.
+1. Pasang build terbaru dan pastikan pemasangan baru menampilkan 15 usaha dan 10 upgrade.
+2. Periksa saldo awal Rp500.000 dapat membeli dua Uang Jajan dan harga usaha sejenis naik 10%: Rp200.000, Rp220.000, lalu Rp242.000.
+3. Beli setiap jenis upgrade, periksa efeknya, keluar dan buka ulang aplikasi untuk memastikan status bertahan.
+4. Uji migrasi Room dari save versi sebelumnya dengan saldo dan jumlah usaha nyata sebelum mengganti atau menghapus data aplikasi.
+5. Uji GPS di kedua area UNSRI, izin ditolak, GPS mati, lokasi tidak akurat, dan kondisi app background.
+6. Periksa Shop, tampilan potret kecil, animasi off, share chooser, serta APK demo di perangkat.
 
-## Keputusan ekonomi
-
-| Produsen | Biaya awal | Pendapatan | Harga berikutnya |
-|---|---:|---:|---|
-| Kerja Sampingan | Rp250.000 | Rp1.000/detik | ×1,15 |
-| Usaha Kecil | Rp2.500.000 | Rp15.000/detik | ×1,15 |
-| Toko | Rp25.000.000 | Rp200.000/detik | ×1,15 |
-| Perusahaan | Rp250.000.000 | Rp2.500.000/detik | ×1,15 |
-
-Nilai adalah saldo game, bukan uang sungguhan. Buff lokasi diperiksa lokal dan tidak dirancang sebagai sistem anti-cheat.
+Build sukses tidak dianggap sebagai bukti bahwa langkah runtime tersebut sudah lulus.

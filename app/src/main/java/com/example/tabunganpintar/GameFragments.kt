@@ -277,8 +277,8 @@ class GameFragment : Fragment() {
 
     private fun tapPiggy() {
         if (!host().gameReady) return
-        val baseReward = if (host().gameState?.hasDoubleClick == true) 30_000L else 15_000L
-        val reward = IncrementalGame.multiplyIncome(baseReward, host().incomeMultiplier)
+        val state = host().gameState ?: return
+        val reward = IncrementalGame.clickReward(state, host().incomeMultiplier)
         animatePiggy()
         showReward(reward)
         viewLifecycleOwner.lifecycleScope.launch { host().tapWork() }
@@ -326,8 +326,7 @@ class GameFragment : Fragment() {
         balanceText.text = formatMoney(state.balance)
         rateText.text = "+${formatMoney(current.passiveIncomePerSecond)}$ / DETIK"
         lifetimeText.text = "TOTAL TERKUMPUL ${formatMoney(state.totalEarned)}$"
-        val baseReward = if (state.hasDoubleClick) 30_000L else 15_000L
-        val reward = IncrementalGame.multiplyIncome(baseReward, current.incomeMultiplier)
+        val reward = IncrementalGame.clickReward(state, current.incomeMultiplier)
         rewardText.text = "KETUK CELENGAN   +${formatMoney(reward)}$"
         piggyBank.contentDescription = "Celengan. Ketuk untuk mendapat ${formatMoney(reward)}$."
         piggyBank.isEnabled = host().gameReady
@@ -393,7 +392,7 @@ private data class ShopItem(
     val type: Int,
     val title: String = "",
     val detail: String = "",
-    val badge: String = "",
+    val icon: ShopPixelSymbol = ShopPixelSymbol.UNKNOWN,
     val cost: Long = 0L,
     val owned: Boolean = false,
     val enabled: Boolean = false,
@@ -492,7 +491,7 @@ private class ShopPurchaseHolder(
     }
 ) {
     private val panel = itemView as RetroPanelView
-    private val badge = makeText(context, "", 16f, true).apply { gravity = Gravity.CENTER }
+    private val icon = PixelShopIconView(context)
     private val title = makePixelText(context, "", 12f)
     private val detail = makeText(context, "", 10f, true).apply {
         setTextColor(context.getColor(R.color.accent_green))
@@ -509,11 +508,7 @@ private class ShopPurchaseHolder(
             gravity = Gravity.CENTER_VERTICAL
             setPadding(context.dp(9), context.dp(7), context.dp(9), context.dp(7))
         }
-        badge.background = GradientDrawable().apply {
-            setColor(context.getColor(R.color.arcade_blue_top))
-            cornerRadius = context.dp(12).toFloat()
-        }
-        row.addView(badge, LinearLayout.LayoutParams(context.dp(44), context.dp(50)))
+        row.addView(icon, LinearLayout.LayoutParams(context.dp(44), context.dp(50)))
         val labels = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
@@ -534,13 +529,7 @@ private class ShopPurchaseHolder(
     fun bind(item: ShopItem) {
         currentItem = item
         panel.setAccentColor(item.accent)
-        badge.text = item.badge
-        badge.setTextColor(item.accent)
-        badge.background = GradientDrawable().apply {
-            setColor(context.getColor(R.color.arcade_blue_top))
-            setStroke(context.dp(2), item.accent)
-            cornerRadius = context.dp(12).toFloat()
-        }
+        icon.bind(item.icon, item.accent, item.title)
         title.text = item.title.uppercase(Locale.ROOT)
         title.setTextColor(context.getColor(R.color.ink))
         detail.text = item.detail
@@ -591,6 +580,9 @@ class ShopFragment : Fragment() {
         )
         IncrementalGame.producers.forEachIndexed { index, spec ->
             val count = snapshot.producerCounts[spec.id] ?: 0
+            val income = IncrementalGame.producerIncomePerSecond(
+                snapshot.state, spec, count, snapshot.incomeMultiplier
+            )
             val accent = context.getColor(when (index % 4) {
                 0 -> R.color.arcade_cyan
                 1 -> R.color.accent_green
@@ -601,44 +593,40 @@ class ShopFragment : Fragment() {
                 key = "producer:${spec.id}",
                 type = ShopAdapter.PURCHASE,
                 title = spec.name,
-                detail = "×$count  +${formatCompactMoney(spec.incomePerSecond * count)}/DETIK",
-                badge = (index + 1).toString(),
-                cost = spec.costFor(count),
-                enabled = snapshot.state.balance >= spec.costFor(count),
+                detail = "×$count  +${formatCompactMoney(income)}/DETIK",
+                icon = ShopPixelSymbol.forItemId(spec.id),
+                cost = IncrementalGame.producerCost(snapshot.state, spec, count),
+                enabled = snapshot.state.balance >= IncrementalGame.producerCost(snapshot.state, spec, count),
                 accent = accent,
                 count = count,
-                income = spec.incomePerSecond * count,
+                income = income,
                 purchaseType = "producer"
             )
         }
         rows += ShopItem("section:upgrades", ShopAdapter.SECTION, title = "PENINGKATAN")
-        val upgrades = listOf(
-            Triple("double_click", "Kerja Ganda", "Klik kerja menghasilkan 2× uang.") to IncrementalGame.DOUBLE_CLICK_COST,
-            Triple("vip", "Akses Meja VIP", "Membuka taruhan Rp1Jt.") to IncrementalGame.VIP_COST,
-            Triple("jackpot", "Peluang Jackpot ×2", "Menggandakan peluang hasil Jackpot pada putaran normal.") to IncrementalGame.JACKPOT_COST
-        )
-        upgrades.forEach { (upgrade, cost) ->
-            val (id, title, description) = upgrade
-            val owned = when (id) {
-                "double_click" -> snapshot.state.hasDoubleClick
-                "vip" -> snapshot.state.vipUnlocked
-                else -> snapshot.state.jackpotUpgrade
-            }
+        IncrementalGame.upgrades.forEachIndexed { index, upgrade ->
+            val id = upgrade.id
+            val owned = IncrementalGame.isUpgradeOwned(snapshot.state, id)
             val accent = when {
                 owned -> context.getColor(R.color.accent_green)
                 id == "vip" -> context.getColor(R.color.arcade_violet)
                 id == "jackpot" -> context.getColor(R.color.accent_orange)
-                else -> context.getColor(R.color.arcade_gold)
+                else -> context.getColor(when (index % 4) {
+                    0 -> R.color.arcade_gold
+                    1 -> R.color.arcade_cyan
+                    2 -> R.color.accent_orange
+                    else -> R.color.arcade_violet
+                })
             }
             rows += ShopItem(
                 key = "upgrade:$id",
                 type = ShopAdapter.PURCHASE,
-                title = title,
-                detail = description,
-                badge = when (id) { "double_click" -> "2×"; "vip" -> "VIP"; else -> "JP" },
-                cost = cost,
+                title = upgrade.name,
+                detail = upgrade.description,
+                icon = ShopPixelSymbol.forItemId(id),
+                cost = upgrade.cost,
                 owned = owned,
-                enabled = !owned && snapshot.state.balance >= cost,
+                enabled = !owned && snapshot.state.balance >= upgrade.cost,
                 accent = accent,
                 purchaseType = "upgrade"
             )
@@ -758,6 +746,10 @@ class StatsFragment : Fragment() {
         addStat(scorePanel, context, "TOTAL MASUK", { formatMoney(it.state.totalEarned) }, snapshot)
         addStat(scorePanel, context, "TOTAL KELUAR", { formatMoney(it.state.totalSpent) }, snapshot)
         addStat(scorePanel, context, "PENDAPATAN / DETIK", { formatMoney(it.passiveIncomePerSecond) }, snapshot)
+        addStat(scorePanel, context, "USAHA DIMILIKI", { it.producerCounts.values.sum().toString() }, snapshot)
+        addStat(scorePanel, context, "UPGRADE DIMILIKI", {
+            IncrementalGame.upgrades.count { upgrade -> IncrementalGame.isUpgradeOwned(it.state, upgrade.id) }.toString()
+        }, snapshot)
         addStat(scorePanel, context, "PENGALI PEMASUKAN", { it.incomeMultiplier.toString() + "×" }, snapshot)
         addStat(scorePanel, context, "KLIK CELENGAN", { it.state.manualClicks.toString() }, snapshot)
         addStat(scorePanel, context, "PUTARAN JUDI", { it.state.gambleSpins.toString() }, snapshot)
