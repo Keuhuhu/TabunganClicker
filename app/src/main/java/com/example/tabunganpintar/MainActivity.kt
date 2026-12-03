@@ -44,7 +44,9 @@ class MainActivity : AppCompatActivity() {
         get() = if (campusLocationStatus is CampusLocationCheck.OnCampus) 2 else 1
     val campusLocationMonitoring: Boolean get() = campusLocationMonitor.isRunning
     val passiveIncomePerSecond: Long
-        get() = IncrementalGame.multiplyIncome(IncrementalGame.passiveIncomePerSecond(producerCounts), incomeMultiplier)
+        get() = gameState?.let {
+            IncrementalGame.multiplyIncome(IncrementalGame.passiveIncomePerSecond(producerCounts, it), incomeMultiplier)
+        } ?: 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

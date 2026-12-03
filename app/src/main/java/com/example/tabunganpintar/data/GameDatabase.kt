@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [SessionEntity::class, MonthRecordEntity::class, IncrementalStateEntity::class, ProducerEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class GameDatabase : RoomDatabase() {
@@ -23,7 +23,7 @@ abstract class GameDatabase : RoomDatabase() {
                 context.applicationContext,
                 GameDatabase::class.java,
                 "tabungan_pintar.db"
-            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
         }
 
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -43,6 +43,18 @@ abstract class GameDatabase : RoomDatabase() {
                 db.execSQL(
                     "ALTER TABLE incremental_state ADD COLUMN lastLocationBonusAtMillis INTEGER NOT NULL DEFAULT 0"
                 )
+            }
+        }
+
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE incremental_state ADD COLUMN autoTapCat INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE incremental_state ADD COLUMN reinforcedPiggyBank INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE incremental_state ADD COLUMN cashier24h INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE incremental_state ADD COLUMN wholesaleDiscount INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE incremental_state ADD COLUMN timeMachineDiy INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE incremental_state ADD COLUMN lossInsurance INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE incremental_state ADD COLUMN luckyCoin INTEGER NOT NULL DEFAULT 0")
             }
         }
     }

@@ -62,7 +62,14 @@ data class IncrementalStateEntity(
     val vipUnlocked: Boolean,
     val jackpotUpgrade: Boolean,
     val lastUpdatedAtMillis: Long,
-    @ColumnInfo(defaultValue = "0") val lastLocationBonusAtMillis: Long = 0
+    @ColumnInfo(defaultValue = "0") val lastLocationBonusAtMillis: Long = 0,
+    @ColumnInfo(defaultValue = "0") val autoTapCat: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val reinforcedPiggyBank: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val cashier24h: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val wholesaleDiscount: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val timeMachineDiy: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val lossInsurance: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val luckyCoin: Boolean = false
 )
 
 @Entity(tableName = "producer_counts")

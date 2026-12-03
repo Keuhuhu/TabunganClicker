@@ -11,14 +11,16 @@ Instruksi ini berlaku untuk folder android/ saja. Game web di root, src/, dan st
 
 - Satu pengembang; aplikasi native Kotlin dan Android Views/XML dengan layout potret yang dapat digulir.
 - Game incremental memakai Rupiah virtual: klik Kerja, produsen pemasukan berulang, peningkatan, statistik lokal, dan meja judi virtual.
+- Katalog aktif berisi 15 usaha dan 10 upgrade di `IncrementalGame.kt`; harga dasar usaha telah dibuat 20% lebih rendah agar awal permainan ramah. Harga usaha sejenis berikutnya naik 10% majemuk setiap kali dibeli.
+- Shop menampilkan simbol pixel unik untuk tiap usaha dan upgrade melalui custom Android View; nama dan informasi pembelian tetap berupa teks yang dapat dibaca.
 - Shop memakai RecyclerView. SharedPreferences menyimpan pengaturan animasi ringan dan pilihan untuk mengaktifkan buff kampus. Intent chooser membagikan statistik saja.
 - Buff GPS opsional menggandakan seluruh pemasukan aktif menjadi 2× ketika fix yang segar dan akurat menunjukkan pemain berada di UNSRI Indralaya atau Bukit Besar. Ini berlaku untuk klik, pemasukan produsen, dan hadiah judi; nilai taruhan dan kekalahan tidak digandakan.
 - Pemain mengaktifkan pemantauan dari tombol di layar Main. Izin lokasi diminta saat itu; GPS hanya dipantau saat Activity foreground. Fix harus berusia maksimal 30 detik dan akurasinya maksimal 100 meter. Di luar area, saat lokasi tidak valid, pemantauan mati, atau aplikasi di background, pengali adalah 1×. Pemasukan offline tidak digandakan.
 - Jangan menyimpan, mencatat, atau mengirim koordinat. Aplikasi tetap dapat dimainkan jika izin ditolak.
 - Tidak ada materi edukasi, kuis, cerita, event bulanan, kalender 12 bulan, ending naratif, WebView, akun, backend, atau sinkronisasi cloud.
 - Jangan mengubah src/, styles/, atau scope browser tanpa permintaan eksplisit.
-- Pendapatan offline dibatasi delapan jam; seluruh saldo adalah virtual dan tidak ada pembayaran uang sungguhan.
-- Pertahankan migrasi Room yang aman. Database versi 3 memiliki kolom lastLocationBonusAtMillis dari implementasi bonus lama. Kolom itu kini tidak dipakai, tetapi dipertahankan demi kompatibilitas data.
+- Pendapatan offline dibatasi delapan jam; Mesin Waktu DIY menambah batas dua jam. Seluruh saldo adalah virtual dan tidak ada pembayaran uang sungguhan.
+- Pertahankan migrasi Room yang aman. Database versi 4 memiliki kolom lastLocationBonusAtMillis dari implementasi bonus lama serta tujuh flag upgrade baru. Kolom itu kini tidak dipakai, tetapi dipertahankan demi kompatibilitas data.
 
 ## Dokumentasi dan pemeriksaan
 
