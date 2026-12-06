@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Language choice in Rekor → PENGATURAN: exactly one, so a RadioGroup (Teori 4 / Praktek 4, Praktek 7). -->
+<RadioGroup xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rgLanguage"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal">
+
+    <RadioButton
+        android:id="@+id/rbIndonesia"
+        style="@style/Widget.TabunganPintar.RadioButton"
+        android:text="@string/settings_language_indonesian" />
+
+    <RadioButton
+        android:id="@+id/rbEnglish"
+        style="@style/Widget.TabunganPintar.RadioButton"
+        android:text="@string/settings_language_english" />
+</RadioGroup>

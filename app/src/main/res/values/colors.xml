@@ -1,27 +1,88 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Day (TERANG) palette: flat colors only. The night palette (GELAP, the default) is in values-night/ under the same names (Praktek 7). -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="page_background">#101923</color>
-    <color name="surface">#202B35</color>
-    <color name="ink">#F2E8D0</color>
-    <color name="muted">#A8B1B9</color>
-    <color name="primary">#FFD55A</color>
-    <color name="primary_dark">#C69427</color>
-    <color name="accent_green">#90E878</color>
-    <color name="accent_orange">#E78A49</color>
-    <color name="soft_blue">#1E3850</color>
-    <color name="soft_green">#263F32</color>
-    <color name="soft_orange">#493427</color>
-    <color name="nav_tint">#F2E8D0</color>
-    <color name="outline">#596675</color>
-    <color name="arcade_blue_top">#10263A</color>
-    <color name="arcade_blue_mid">#24516B</color>
-    <color name="arcade_blue_bottom">#142A3D</color>
-    <color name="arcade_panel">#27323C</color>
-    <color name="arcade_gold">#FFD55A</color>
-    <color name="arcade_cyan">#62DDF2</color>
-    <color name="arcade_violet">#C49BFF</color>
-    <color name="arcade_shadow">#080E15</color>
-    <color name="nav_unselected">#87929E</color>
+    <color name="gold_deep">#4E3814</color>
+
+    <!-- Surfaces -->
+    <color name="page_background">#EFE4CC</color>
+    <color name="stage">#D6EDF9</color>
+    <color name="panel">#FFF7E6</color>
+    <color name="panel_inset">#E9DDC3</color>
+    <color name="outline">#B8A47E</color>
+    <color name="frame">#5A4630</color>
+    <color name="pixel_shadow">#CDB98F</color>
+    <color name="panel_light">#F5EAD2</color>
+    <color name="page_pattern">#E6D8BC</color>
+    <color name="sky_top">#A8D8F2</color>
+    <color name="sky_mid">#C0E3F6</color>
+    <color name="sky_low">#D6EDF9</color>
+    <!-- Dims Kejar Koin behind its start, pause and game over overlays. -->
+    <color name="rush_scrim">#D9F3EAD6</color>
+    <color name="sky_glow">#FFF4CC</color>
+
+    <!-- Text -->
+    <color name="ink">#2B2116</color>
+    <color name="muted">#675A49</color>
+
+    <!-- Accents. In the light palette they are dark and saturated, so one value works both as text on a cream panel and as a key face under the white key_ink label. -->
+    <color name="gold">#835500</color>
+    <color name="gold_dark">#6B4A10</color>
+    <color name="gold_light">#E8C46A</color>
+    <color name="cyan">#006B77</color>
+    <color name="green">#29702E</color>
+    <color name="green_dark">#DCEFD4</color>
+    <color name="orange">#A8460E</color>
+    <color name="violet">#6A3FB5</color>
+    <color name="red">#B3261E</color>
+    <color name="pink">#AD2F68</color>
+
+    <!-- Label color on bright (primary) keys. -->
+    <color name="key_ink">#FFFFFF</color>
+
+    <!-- Disabled -->
+    <color name="disabled_text">#7A6E5A</color>
+    <color name="disabled_stroke">#CDBFA3</color>
+    <color name="disabled_panel">#E6DCC8</color>
+
+    <!-- Main stage (ArcadeBackdropView): day in values/, night in values-night/. The "moon" is the sun by day. -->
+    <color name="stage_tile_dark">#CBB78F</color>
+    <color name="stage_tile_light">#DBC9A3</color>
+    <color name="stage_far_building">#A9C2D6</color>
+    <color name="stage_building">#8099B0</color>
+    <color name="stage_building_edge">#C2D5E3</color>
+    <color name="stage_window_on">#D6ECF8</color>
+    <color name="stage_window_warm">#F3E3B5</color>
+    <color name="stage_window_off">#8FA8BE</color>
+    <color name="stage_antenna_off">#8A5A5F</color>
+    <color name="stage_moon">#FFE07A</color>
+    <color name="stage_moon_shade">#FFD24D</color>
+    <color name="stage_moon_crater">#FFE07A</color>
+    <color name="stage_halo">#FFF3B8</color>
+    <color name="stage_cloud">#F4FAFF</color>
+    <color name="stage_cloud_light">#FFFFFF</color>
+    <color name="stage_focus">#FFF1BF</color>
+
+    <!-- Off segments of PixelMeterView; the brightest text (white at night, black by day) for the HUD
+         balance flash and the combo bonus pop; and the outline of effect text, the opposite tone, so
+         pop-ups read on any background. -->
+    <color name="meter_off">#D9CCB0</color>
+    <color name="bright_text">#000000</color>
+    <color name="fx_outline">#FFF7E6</color>
+
+    <!--
+        Kejar Koin: two more backgrounds picked at random each round (Praktek 5's optional "pola latar
+        berbeda", still one ImageView), and the colors of the sky layer (RushSkyView) above them.
+    -->
+    <color name="dusk_top">#F4B9A0</color>
+    <color name="dusk_mid">#F7CDB5</color>
+    <color name="dusk_low">#FBE3D2</color>
+    <color name="aurora_top">#A9E4D4</color>
+    <color name="aurora_mid">#C3EDE2</color>
+    <color name="aurora_low">#DDF3EE</color>
+    <color name="rush_sky_sparkle">#E9B53F</color>
+    <color name="rush_skyline">#8DBBD6</color>
+    <color name="rush_window">#D8EEF8</color>
+    <color name="rush_hud">#E6FFF7E6</color>
 </resources>

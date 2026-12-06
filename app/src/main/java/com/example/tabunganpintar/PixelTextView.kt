@@ -1,57 +1,49 @@
 package com.example.tabunganpintar
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Rect
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatTextView
-import com.google.android.material.button.MaterialButton
-import kotlin.math.ceil
+import androidx.core.content.res.ResourcesCompat
 
-/** Renders selected display text at a smaller resolution, then enlarges it without smoothing. */
-private object PixelTextRasterizer {
-    fun draw(canvas: Canvas, width: Int, height: Int, scale: Float, content: (Canvas) -> Unit) {
-        if (width <= 0 || height <= 0 || scale >= 0.99f) {
-            content(canvas)
-            return
-        }
-        val bitmapWidth = ceil(width * scale).toInt().coerceAtLeast(1)
-        val bitmapHeight = ceil(height * scale).toInt().coerceAtLeast(1)
-        val bitmap = Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888)
-        try {
-            val lowResolutionCanvas = Canvas(bitmap)
-            lowResolutionCanvas.scale(scale, scale)
-            content(lowResolutionCanvas)
-            val nearestNeighbor = Paint().apply { isFilterBitmap = false; isAntiAlias = false }
-            canvas.drawBitmap(bitmap, Rect(0, 0, bitmapWidth, bitmapHeight), Rect(0, 0, width, height), nearestNeighbor)
-        } finally {
-            bitmap.recycle()
-        }
-    }
-}
-
+/**
+ * Display text (headings, balances, floating rewards) set in the bundled Silkscreen Bold pixel font,
+ * with a hard drop shadow one font pixel (an eighth of the text size) down and to the right.
+ * The font is licensed under the SIL Open Font License 1.1; see licenses/Silkscreen-OFL.txt.
+ */
 class PixelTextView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = android.R.attr.textViewStyle
 ) : AppCompatTextView(context, attrs, defStyleAttr) {
-    var pixelScale: Float = 0.70f
+    /** Shadow color; transparent turns the shadow off. */
+    var pixelShadowColor: Int = context.getColor(R.color.pixel_shadow)
+        set(value) {
+            field = value
+            applyPixelShadow()
+        }
+    private var ready = false
 
-    override fun onDraw(canvas: Canvas) {
-        PixelTextRasterizer.draw(canvas, width, height, pixelScale) { lowCanvas -> super.onDraw(lowCanvas) }
+    init {
+        // Set after XML attributes so the pixel font always wins over any fontFamily/textStyle there.
+        typeface = ResourcesCompat.getFont(context, R.font.silkscreen_bold)
+        ready = true
+        applyPixelShadow()
     }
-}
 
-class PixelMaterialButton @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = com.google.android.material.R.attr.materialButtonStyle
-) : MaterialButton(context, attrs, defStyleAttr) {
-    var pixelScale: Float = 0.76f
+    override fun setTextSize(unit: Int, size: Float) {
+        super.setTextSize(unit, size)
+        applyPixelShadow()
+    }
 
-    override fun onDraw(canvas: Canvas) {
-        PixelTextRasterizer.draw(canvas, width, height, pixelScale) { lowCanvas -> super.onDraw(lowCanvas) }
+    private fun applyPixelShadow() {
+        // Called from the super constructor (via setTextSize) before this class is set up: skip until ready.
+        if (!ready) return
+        if (android.graphics.Color.alpha(pixelShadowColor) == 0) {
+            setShadowLayer(0f, 0f, 0f, 0)
+            return
+        }
+        val offset = kotlin.math.max(1f, kotlin.math.round(textSize / 8f))
+        // A near-zero radius gives a hard, unblurred copy of the glyphs.
+        setShadowLayer(0.01f, offset, offset, pixelShadowColor)
     }
 }

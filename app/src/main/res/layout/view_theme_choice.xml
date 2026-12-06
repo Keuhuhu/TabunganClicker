@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme choice in Rekor → PENGATURAN: exactly one of dark, light or the system's (Praktek 7). -->
+<RadioGroup xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rgTheme"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal">
+
+    <RadioButton
+        android:id="@+id/rbThemeDark"
+        style="@style/Widget.TabunganPintar.RadioButton"
+        android:text="@string/settings_theme_dark" />
+
+    <RadioButton
+        android:id="@+id/rbThemeLight"
+        style="@style/Widget.TabunganPintar.RadioButton"
+        android:text="@string/settings_theme_light" />
+
+    <RadioButton
+        android:id="@+id/rbThemeSystem"
+        style="@style/Widget.TabunganPintar.RadioButton"
+        android:text="@string/settings_theme_system" />
+</RadioGroup>

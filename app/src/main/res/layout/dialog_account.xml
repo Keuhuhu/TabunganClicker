@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Account dialog for Rekor Online, built like Praktek 2's login case study: a ConstraintLayout where
+    each field hangs below the one above it (layout_constraintTop_toBottomOf) and stretches between the
+    parent's edges (0dp width). Sign in, sign up, forgot password and new password share this layout;
+    AccountDialogs hides the fields a mode does not need. A hidden (GONE) field shrinks to a point, so
+    the next one moves up and keeps its own margin.
+
+    The eye ImageButton shows or hides both password fields (Praktek 2); it sits to the right of the
+    password field and is centred on it, and the Group accountPasswordRow hides both at once. Ingat saya
+    appears only when signing in (Praktek 6). The fields get their pixel frame in code (stylePixelField).
+-->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="8dp">
+
+        <TextView
+            android:id="@+id/accountNote"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:textColor="@color/muted"
+            android:textSize="@dimen/text_caption"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <EditText
+            android:id="@+id/accountEmail"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:autofillHints="emailAddress"
+            android:hint="@string/online_email_hint"
+            android:imeOptions="actionNext"
+            android:inputType="textEmailAddress"
+            android:maxLines="1"
+            android:minHeight="48dp"
+            android:textSize="@dimen/text_body"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/accountNote"
+            app:layout_goneMarginTop="0dp" />
+
+        <EditText
+            android:id="@+id/accountPassword"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:layout_marginEnd="@dimen/space_xs"
+            android:autofillHints="password"
+            android:hint="@string/online_password_hint"
+            android:imeOptions="actionNext"
+            android:inputType="textPassword"
+            android:maxLines="1"
+            android:minHeight="48dp"
+            android:textSize="@dimen/text_body"
+            app:layout_constraintEnd_toStartOf="@id/accountShowPassword"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/accountEmail" />
+
+        <ImageButton
+            android:id="@+id/accountShowPassword"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/online_show_password"
+            android:src="@drawable/ic_eye_pixel"
+            app:layout_constraintBottom_toBottomOf="@id/accountPassword"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/accountPassword"
+            app:tint="@color/muted" />
+
+        <!-- The password field and its eye button, shown or hidden together. -->
+        <androidx.constraintlayout.widget.Group
+            android:id="@+id/accountPasswordRow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:constraint_referenced_ids="accountPassword,accountShowPassword" />
+
+        <EditText
+            android:id="@+id/accountPasswordRepeat"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:autofillHints="password"
+            android:hint="@string/online_password_repeat_hint"
+            android:imeOptions="actionDone"
+            android:inputType="textPassword"
+            android:maxLines="1"
+            android:minHeight="48dp"
+            android:textSize="@dimen/text_body"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/accountPassword" />
+
+        <!-- 0dp instead of the style's match_parent: in a ConstraintLayout the width comes from the constraints. -->
+        <CheckBox
+            android:id="@+id/accountRemember"
+            style="@style/Widget.TabunganPintar.CheckBox"
+            android:layout_width="0dp"
+            android:text="@string/online_remember_me"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/accountPasswordRepeat" />
+
+        <TextView
+            android:id="@+id/accountMessage"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:accessibilityLiveRegion="polite"
+            android:textSize="@dimen/text_caption"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/accountRemember" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>

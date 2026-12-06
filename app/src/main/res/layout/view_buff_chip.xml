@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One running buff on the Main screen: icon, name with multiplier, and a meter of the time left. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:minWidth="118dp"
+    android:orientation="vertical"
+    android:paddingStart="7dp"
+    android:paddingTop="5dp"
+    android:paddingEnd="9dp"
+    android:paddingBottom="7dp"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.example.tabunganpintar.PixelSpriteView
+            android:id="@+id/buffIcon"
+            android:layout_width="16dp"
+            android:layout_height="16dp" />
+
+        <com.example.tabunganpintar.PixelTextView
+            android:id="@+id/buffLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textSize="@dimen/text_caption"
+            tools:text="LEMBUR ×5" />
+    </LinearLayout>
+
+    <com.example.tabunganpintar.PixelMeterView
+        android:id="@+id/buffMeter"
+        android:layout_width="match_parent"
+        android:layout_height="12dp"
+        android:layout_marginTop="4dp" />
+</LinearLayout>

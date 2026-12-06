@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Money HUD shown above every screen: a recessed balance display with a spinning coin, the income chip,
+     and the campus 2× badge. Backgrounds are pixel drawables set in MainActivity. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/hudBar"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="64dp"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/space_medium"
+    android:paddingTop="@dimen/space_small"
+    android:paddingEnd="@dimen/space_medium"
+    android:paddingBottom="17dp">
+
+    <LinearLayout
+        android:id="@+id/hudDisplay"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:minHeight="44dp"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="6dp">
+
+        <com.example.tabunganpintar.CoinSpinView
+            android:id="@+id/hudCoin"
+            android:layout_width="26dp"
+            android:layout_height="26dp" />
+
+        <com.example.tabunganpintar.PixelTextView
+            android:id="@+id/hudBalance"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_small"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            tools:text="Rp500K"
+            android:textColor="@color/gold"
+            android:textSize="@dimen/text_title" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/hudRateChip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_small"
+        android:gravity="center_vertical"
+        android:minHeight="36dp"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="9dp"
+        android:paddingBottom="4dp">
+
+        <com.example.tabunganpintar.PixelSpriteView
+            android:id="@+id/hudRateIcon"
+            android:layout_width="14dp"
+            android:layout_height="14dp" />
+
+        <!-- Silkscreen is wide, so the rate uses the 12sp label size to leave room for the balance. -->
+        <com.example.tabunganpintar.PixelTextView
+            android:id="@+id/hudRate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:maxLines="1"
+            tools:text="+Rp0/dtk"
+            android:textColor="@color/green"
+            android:textSize="@dimen/text_label" />
+    </LinearLayout>
+
+    <com.example.tabunganpintar.PixelTextView
+        android:id="@+id/hudBoostBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_small"
+        android:gravity="center"
+        android:minHeight="36dp"
+        android:paddingStart="8dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="9dp"
+        android:paddingBottom="4dp"
+        android:text="@string/hud_boost_badge"
+        android:textColor="@color/key_ink"
+        android:textSize="@dimen/text_label"
+        android:visibility="gone" />
+</LinearLayout>

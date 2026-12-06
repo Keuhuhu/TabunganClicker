@@ -1,8 +1,29 @@
 <resources>
-    <dimen name="page_horizontal_padding">18dp</dimen>
+    <!-- Pixel grid: one pixel unit is 3dp. Borders are 1 unit, shadows 1 unit, corner notches 1 unit. -->
+    <dimen name="pixel_unit">3dp</dimen>
+    <dimen name="pixel_unit_double">6dp</dimen>
+
+    <!-- Spacing scale shared by every screen. -->
+    <dimen name="space_xs">4dp</dimen>
     <dimen name="space_small">8dp</dimen>
-    <dimen name="space_medium">14dp</dimen>
-    <dimen name="card_corner_small">14dp</dimen>
-    <dimen name="card_corner_large">20dp</dimen>
-    <dimen name="stroke_width">1dp</dimen>
+    <dimen name="space_medium">12dp</dimen>
+    <dimen name="space_large">16dp</dimen>
+    <dimen name="page_horizontal_padding">16dp</dimen>
+    <dimen name="touch_target">48dp</dimen>
+
+    <!-- Type scale. 11sp is the smallest text in the app. -->
+    <dimen name="text_balance">28sp</dimen>
+    <dimen name="text_title">20sp</dimen>
+    <dimen name="text_heading">16sp</dimen>
+    <dimen name="text_body">14sp</dimen>
+    <dimen name="text_label">12sp</dimen>
+    <dimen name="text_caption">11sp</dimen>
+    <!-- Kejar Koin: height of the round's HUD row (the play area starts below it) and the overlay panels' side margin. -->
+    <dimen name="rush_hud_height">60dp</dimen>
+    <dimen name="rush_panel_margin">28dp</dimen>
+    <!-- Kejar Koin: the time bar below the HUD, where the play area starts, and the 3-2-1 digits. -->
+    <dimen name="rush_meter_top">68dp</dimen>
+    <dimen name="rush_meter_height">12dp</dimen>
+    <dimen name="rush_play_top">84dp</dimen>
+    <dimen name="rush_countdown_text">64sp</dimen>
 </resources>

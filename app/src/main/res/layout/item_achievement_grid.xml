@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    One cell of Pencapaian's grid (Teori 8: a vertical card that fits a column): the badge, the title, the
+    unlock date or the progress, and a pixel meter while locked. The ids match item_achievement.xml, so
+    AchievementAdapter binds both layouts the same way; the description is left out here.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/space_xs"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="@dimen/space_small">
+
+    <com.example.tabunganpintar.PixelSpriteView
+        android:id="@+id/achievementBadge"
+        android:layout_width="40dp"
+        android:layout_height="40dp" />
+
+    <TextView
+        android:id="@+id/tvAchievementTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:ellipsize="end"
+        android:gravity="center_horizontal"
+        android:lines="2"
+        android:maxLines="2"
+        android:textSize="@dimen/text_label"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvAchievementStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:textSize="@dimen/text_caption" />
+
+    <TextView
+        android:id="@+id/tvAchievementDetail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:textSize="@dimen/text_caption" />
+
+    <com.example.tabunganpintar.PixelMeterView
+        android:id="@+id/achievementMeter"
+        android:layout_width="match_parent"
+        android:layout_height="10dp"
+        android:layout_marginTop="@dimen/space_xs" />
+</LinearLayout>

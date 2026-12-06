@@ -1,31 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="@color/page_background">
 
-    <FrameLayout
-        android:id="@+id/fragmentContainer"
+    <!-- Content column: money HUD, current screen, tab bar. This is what screen shake moves. -->
+    <LinearLayout
+        android:id="@+id/main"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNavigation"
+        <include layout="@layout/view_hud" />
+
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/fragmentContainer"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!--
+            Tabs (Teori 9 / Praktek 10): BottomNavigationView with the items in res/menu/bottom_nav_menu.xml.
+            The arcade look is applied in MainActivity: TabBarDrawable as the background with the gold key
+            that slides to the selected tab, and pixel sprites as icons. MainActivity.fitTabsInKey() replaces
+            minHeight and the item paddings with values that keep icon and label inside the key.
+        -->
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/bottomNav"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="62dp"
+            android:paddingStart="@dimen/space_small"
+            android:paddingTop="10dp"
+            android:paddingEnd="@dimen/space_small"
+            android:paddingBottom="@dimen/space_small"
+            app:elevation="0dp"
+            app:itemHorizontalTranslationEnabled="false"
+            app:itemIconSize="26dp"
+            app:itemPaddingBottom="12dp"
+            app:itemPaddingTop="7dp"
+            app:itemRippleColor="@android:color/transparent"
+            app:itemTextAppearanceActive="@style/TextAppearance.TabunganPintar.Tab"
+            app:itemTextAppearanceActiveBoldEnabled="false"
+            app:itemTextAppearanceInactive="@style/TextAppearance.TabunganPintar.Tab"
+            app:itemTextColor="@color/nav_item_text"
+            app:labelVisibilityMode="labeled"
+            app:menu="@menu/bottom_nav_menu" />
+    </LinearLayout>
+
+    <!-- Effects overlay above everything; never takes touches. -->
+    <com.example.tabunganpintar.FxLayer
+        android:id="@+id/fxLayer"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/page_background"
-        android:elevation="0dp"
-        app:itemIconTint="@color/nav_item_tint"
-        app:itemTextColor="@color/nav_item_tint"
-        app:itemRippleColor="@color/outline"
-        app:itemIconSize="20dp"
-        app:itemHorizontalTranslationEnabled="false"
-        app:itemTextAppearanceActive="@style/ArcadeNavigationLabel"
-        app:itemTextAppearanceInactive="@style/ArcadeNavigationLabel"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/main_navigation" />
-</LinearLayout>
+        android:layout_height="match_parent" />
+</FrameLayout>

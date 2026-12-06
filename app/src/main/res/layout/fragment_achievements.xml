@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Pencapaian (Praktek 13, studi kasus Kamus), opened from Rekor on the back stack. The search runs a
+    LIKE query on the titles and the RecyclerView shows the list from a Room Flow. Achievements are added
+    by the game itself, so there is no form. Frames and the title are set in AchievementsFragment.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/achievementsRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/page_horizontal_padding"
+    android:paddingTop="@dimen/space_medium"
+    android:paddingEnd="@dimen/page_horizontal_padding">
+
+    <!--
+        Toolbar aksi (Praktek 2): a horizontal LinearLayout with an ImageButton and the title, which fills
+        the rest of the row with layout_width="0dp" and layout_weight="1".
+    -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/btnAchievementsBack"
+            style="@style/Widget.TabunganPintar.IconButton"
+            android:layout_marginEnd="@dimen/space_small"
+            android:contentDescription="@string/ach_back_description"
+            android:src="@drawable/ic_back_pixel" />
+
+        <!-- Title, subtitle and rule are added by addTitle(). -->
+        <LinearLayout
+            android:id="@+id/achievementsTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical" />
+    </LinearLayout>
+
+    <!--
+        "7 dari 15 terbuka", counted from the same Flow as the list, and the DAFTAR / GRID choice as two
+        ImageButtons (Teori 8: the same adapter with a LinearLayoutManager or a GridLayoutManager). The
+        chosen one is selected (isSelected): an orange key.
+    -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_small"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.example.tabunganpintar.PixelTextView
+            android:id="@+id/tvAchievementsSummary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/gold"
+            android:textSize="@dimen/text_body" />
+
+        <ImageButton
+            android:id="@+id/btnAchievementsList"
+            style="@style/Widget.TabunganPintar.IconButton"
+            android:layout_marginStart="@dimen/space_small"
+            android:contentDescription="@string/ach_view_list_description"
+            android:src="@drawable/ic_list_pixel" />
+
+        <ImageButton
+            android:id="@+id/btnAchievementsGrid"
+            style="@style/Widget.TabunganPintar.IconButton"
+            android:layout_marginStart="@dimen/space_xs"
+            android:contentDescription="@string/ach_view_grid_description"
+            android:src="@drawable/ic_grid_pixel" />
+    </LinearLayout>
+
+    <!-- Cari: the list below follows this text as it is typed (TextWatcher). -->
+    <EditText
+        android:id="@+id/etAchievementSearch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/ach_search_hint"
+        android:imeOptions="actionSearch"
+        android:importantForAutofill="no"
+        android:inputType="text|textNoSuggestions"
+        android:maxLength="24"
+        android:maxLines="1"
+        android:minHeight="@dimen/touch_target"
+        android:textColor="@color/ink"
+        android:textColorHint="@color/muted"
+        android:textSize="@dimen/text_body" />
+
+    <TextView
+        android:id="@+id/tvAchievementsEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_medium"
+        android:gravity="center_horizontal"
+        android:textColor="@color/muted"
+        android:textSize="@dimen/text_body"
+        android:visibility="gone" />
+
+    <!-- Daftar: one row per achievement, from the Room Flow (or the search result). -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvAchievements"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/space_small"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/space_medium" />
+</LinearLayout>
