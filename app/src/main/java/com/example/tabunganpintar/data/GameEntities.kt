@@ -77,3 +77,16 @@ data class ProducerEntity(
     @PrimaryKey val producerId: String,
     val count: Int
 )
+
+/**
+ * One achievement of Pencapaian (Praktek 13). The catalog lives in code (Achievements.kt); this row keeps
+ * when it was unlocked (null while locked) and its title in the language in use, which is the column the
+ * LIKE search reads. Titles are refreshed from the string resources every time the game starts.
+ */
+@Entity(tableName = "achievements")
+data class AchievementEntity(
+    @PrimaryKey val id: String,
+    val sortOrder: Int,
+    val title: String,
+    val unlockedAtMillis: Long?
+)

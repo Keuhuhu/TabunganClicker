@@ -1,50 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/shopRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/page_background">
-
-    <com.example.tabunganpintar.ArcadeBackdropView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+    android:orientation="vertical"
+    android:paddingStart="@dimen/page_horizontal_padding"
+    android:paddingTop="@dimen/space_medium"
+    android:paddingEnd="@dimen/page_horizontal_padding">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:paddingStart="20dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="8dp">
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.example.tabunganpintar.PixelSpriteView
+            android:id="@+id/shopTitleIcon"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginEnd="@dimen/space_small" />
 
         <com.example.tabunganpintar.PixelTextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="TOKO USAHA"
-            android:textColor="@color/arcade_gold"
-            android:textSize="19sp"
-            android:textStyle="bold"
-            android:fontFamily="monospace"
-            android:letterSpacing="0.04" />
+            android:layout_weight="1"
+            android:text="@string/shop_title"
+            android:textColor="@color/gold"
+            android:textSize="@dimen/text_title" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="6dp"
-            android:text="K=RIBU • JT=JUTA • M=MILIAR"
+            android:gravity="end"
+            android:text="@string/shop_legend"
             android:textColor="@color/muted"
-            android:textSize="11sp"
-            android:fontFamily="monospace" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/shopRecyclerView"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clipToPadding="false"
-            android:paddingTop="4dp"
-            android:paddingBottom="20dp"
-            android:scrollbars="vertical" />
+            android:textSize="@dimen/text_caption" />
     </LinearLayout>
-</FrameLayout>
+
+    <!-- Segmented control: USAHA / UPGRADE. Selected style is applied in ShopFragment. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_medium"
+        android:orientation="horizontal">
+
+        <com.example.tabunganpintar.PixelButton
+            android:id="@+id/shopTabProducers"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_weight="1"
+            android:text="@string/shop_tab_producers"
+            android:textSize="@dimen/text_label" />
+
+        <com.example.tabunganpintar.PixelButton
+            android:id="@+id/shopTabUpgrades"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="@dimen/space_small"
+            android:layout_weight="1"
+            android:text="@string/shop_tab_upgrades"
+            android:textSize="@dimen/text_label" />
+    </LinearLayout>
+
+    <!-- Tap buys; a long press opens the item's detail (ShopItemDetailFragment, Praktek 10). -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_small"
+        android:text="@string/shop_detail_hint"
+        android:textColor="@color/muted"
+        android:textSize="@dimen/text_caption" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/shopRecyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/space_small"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/space_large"
+        android:scrollbars="vertical" />
+</LinearLayout>

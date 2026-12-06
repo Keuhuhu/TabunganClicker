@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Icon of an arcade ImageButton (Widget.TabunganPintar.IconButton): key_ink on the orange face while
+    selected, gold while pressed, grey while disabled, muted otherwise.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/disabled_text" android:state_enabled="false" />
+    <item android:color="@color/key_ink" android:state_selected="true" />
+    <item android:color="@color/gold" android:state_pressed="true" />
+    <item android:color="@color/muted" />
+</selector>

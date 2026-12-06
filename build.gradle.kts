@@ -2,4 +2,6 @@
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.ksp) apply false
+    // Applied by :app only when app/google-services.json exists (Firebase Cloud Messaging is optional).
+    alias(libs.plugins.google.services) apply false
 }

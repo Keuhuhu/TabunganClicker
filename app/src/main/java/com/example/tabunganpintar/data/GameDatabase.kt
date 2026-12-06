@@ -8,12 +8,19 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [SessionEntity::class, MonthRecordEntity::class, IncrementalStateEntity::class, ProducerEntity::class],
-    version = 4,
+    entities = [
+        SessionEntity::class,
+        MonthRecordEntity::class,
+        IncrementalStateEntity::class,
+        ProducerEntity::class,
+        AchievementEntity::class
+    ],
+    version = 6,
     exportSchema = false
 )
 abstract class GameDatabase : RoomDatabase() {
     abstract fun gameDao(): GameDao
+    abstract fun achievementDao(): AchievementDao
 
     companion object {
         @Volatile private var instance: GameDatabase? = null
@@ -23,7 +30,7 @@ abstract class GameDatabase : RoomDatabase() {
                 context.applicationContext,
                 GameDatabase::class.java,
                 "tabungan_pintar.db"
-            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_6, MIGRATION_5_6).build().also { instance = it }
         }
 
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -55,6 +62,29 @@ abstract class GameDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE incremental_state ADD COLUMN timeMachineDiy INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE incremental_state ADD COLUMN lossInsurance INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE incremental_state ADD COLUMN luckyCoin INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        /** Must equal the SQL Room generates for AchievementEntity (GameDatabase_Impl), which Room checks on open. */
+        private const val CREATE_ACHIEVEMENTS =
+            "CREATE TABLE IF NOT EXISTS `achievements` (`id` TEXT NOT NULL, `sortOrder` INTEGER NOT NULL, " +
+                "`title` TEXT NOT NULL, `unlockedAtMillis` INTEGER, PRIMARY KEY(`id`))"
+
+        /** Pencapaian (Praktek 13): only a new table; the saved game is not touched. Rows come from the catalog sync. */
+        private val MIGRATION_4_6 = object : Migration(4, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(CREATE_ACHIEVEMENTS)
+            }
+        }
+
+        /**
+         * Version 5 existed only in an unreleased test build with a savings-goals table, which Pencapaian
+         * replaced. That table is dropped; the saved game is not touched.
+         */
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS `savings_goals`")
+                db.execSQL(CREATE_ACHIEVEMENTS)
             }
         }
     }

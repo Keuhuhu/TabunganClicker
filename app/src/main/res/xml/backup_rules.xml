@@ -1,13 +1,19 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older than API 31
-   See https://developer.android.com/about/versions/12/backup-restore
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Auto Backup on Android 11 and lower. Everything is backed up as before except three files: the
+   default SharedPreferences file, where Supabase Auth keeps the Rekor Online session (refresh
+   token); the session keys of SessionManager (Ingat saya, last sign-in time); and the Firebase Cloud
+   Messaging registration, as Firebase recommends. A restored device signs in again and gets its own
+   notification token instead of reusing another device's.
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <exclude
+        domain="sharedpref"
+        path="com.example.tabunganpintar_preferences.xml" />
+    <exclude
+        domain="sharedpref"
+        path="com.google.android.gms.appid.xml" />
+    <exclude
+        domain="sharedpref"
+        path="tabungan_pintar_session.xml" />
 </full-backup-content>

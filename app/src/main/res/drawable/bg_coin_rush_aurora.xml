@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kejar Koin background, aurora: one of the gradients the ImageView picks at random each round (Praktek 5, ketentuan 1 and its optional extra). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:centerColor="@color/aurora_mid"
+        android:endColor="@color/aurora_low"
+        android:startColor="@color/aurora_top"
+        android:type="linear" />
+    <size
+        android:width="360dp"
+        android:height="640dp" />
+</shape>

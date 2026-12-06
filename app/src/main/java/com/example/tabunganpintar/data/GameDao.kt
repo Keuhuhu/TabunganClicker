@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface GameDao {
@@ -32,6 +33,17 @@ interface GameDao {
 
     @Upsert
     suspend fun saveIncrementalState(state: IncrementalStateEntity)
+
+    /**
+     * Same row as [getIncrementalState], but as a Flow: Room emits it again after every write to
+     * incremental_state, so a screen that collects it always shows what is actually saved.
+     */
+    @Query("SELECT * FROM incremental_state WHERE id = 1 LIMIT 1")
+    fun observeIncrementalState(): Flow<IncrementalStateEntity?>
+
+    /** Total business units saved in producer_counts; re-emitted after every write to that table. */
+    @Query("SELECT COALESCE(SUM(count), 0) FROM producer_counts")
+    fun observeProducerUnitTotal(): Flow<Int>
 
     @Query("SELECT * FROM producer_counts")
     suspend fun getProducers(): List<ProducerEntity>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Night (GELAP) values; the day ones are in values/bools.xml. -->
+<resources>
+    <bool name="light_system_bars">false</bool>
+    <bool name="stage_stars">true</bool>
+</resources>

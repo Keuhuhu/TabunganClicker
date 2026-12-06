@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/page_background">
+    android:background="@color/stage">
 
+    <!-- Night stage: dithered sky, stars, moon, skyline, a glow behind the piggy and a tiled floor. -->
     <com.example.tabunganpintar.ArcadeBackdropView
+        android:id="@+id/gameBackdrop"
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -13,104 +16,179 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <LinearLayout
-        android:id="@+id/gameHud"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="18dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="18dp"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingTop="4dp"
-        android:paddingBottom="10dp"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:letterSpacing="0.12"
-            android:text="SALDO"
-            android:textColor="@color/muted"
-            android:textSize="12sp"
-            android:fontFamily="monospace"
-            android:textStyle="bold" />
-
-        <com.example.tabunganpintar.PixelTextView
-            android:id="@+id/gameBalance"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:fontFamily="monospace"
-            android:text="Rp500.000"
-            android:textColor="@color/ink"
-            android:shadowColor="@color/arcade_shadow"
-            android:shadowDx="2"
-            android:shadowDy="3"
-            android:shadowRadius="1"
-            android:textSize="27sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/gameRate"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="+Rp0 / DETIK"
-            android:textColor="@color/accent_green"
-            android:fontFamily="monospace"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
+    <!-- The piggy bank is added here in code and fills this square. -->
     <FrameLayout
         android:id="@+id/piggyStage"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="14dp"
-        android:layout_marginBottom="8dp"
+        android:layout_marginStart="@dimen/page_horizontal_padding"
+        android:layout_marginTop="@dimen/space_medium"
+        android:layout_marginEnd="@dimen/page_horizontal_padding"
+        android:layout_marginBottom="@dimen/space_medium"
         android:clipChildren="false"
         android:clipToPadding="false"
-        app:layout_constraintBottom_toTopOf="@id/gameFooter"
+        app:layout_constraintBottom_toTopOf="@id/gameRewardText"
         app:layout_constraintDimensionRatio="1:1"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/gameHud"
-        app:layout_constraintVertical_bias="0.5"
-        app:layout_constraintWidth_max="320dp" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="1"
+        app:layout_constraintWidth_max="300dp" />
 
-    <LinearLayout
-        android:id="@+id/gameFooter"
-        android:layout_width="match_parent"
+    <!--
+        Bonus coins (MainScreen.kt): every 4-5 seconds a coin appears here at a random spot. Over the piggy
+        stage, so a coin is touched before the pig; the layer itself takes no touches. A rare Hujan Koin coin
+        opens Kejar Koin (Praktek 5).
+    -->
+    <FrameLayout
+        android:id="@+id/bonusCoinLayer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipChildren="false"
+        app:layout_constraintBottom_toTopOf="@id/gameRewardText"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Combo counter for rapid taps. Every 50th combo tap pays a bonus (IncrementalGame.isComboBonus). -->
+    <com.example.tabunganpintar.PixelTextView
+        android:id="@+id/gameCombo"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:gravity="center"
+        android:layout_marginTop="@dimen/space_large"
+        android:importantForAccessibility="no"
+        tools:text="COMBO ×3"
+        android:textColor="@color/gold"
+        android:textSize="@dimen/text_title"
+        android:visibility="invisible"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <com.example.tabunganpintar.PixelTextView
+        android:id="@+id/gameComboHint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        tools:text="BONUS 10× DI ×50"
+        android:textColor="@color/muted"
+        android:textSize="@dimen/text_caption"
+        android:visibility="invisible"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/gameCombo" />
+
+    <!-- Progress toward the next combo bonus (every 50 taps). -->
+    <com.example.tabunganpintar.PixelMeterView
+        android:id="@+id/gameComboMeter"
+        android:layout_width="156dp"
+        android:layout_height="21dp"
+        android:layout_marginTop="@dimen/space_xs"
+        android:visibility="invisible"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/gameComboHint" />
+
+    <!-- Running golden-coin buffs (LEMBUR, GAJIAN): a chip each with a meter of the time left. Frames set in code. -->
+    <LinearLayout
+        android:id="@+id/buffPanel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/page_horizontal_padding"
+        android:layout_marginTop="@dimen/space_medium"
         android:orientation="vertical"
-        android:paddingTop="8dp"
-        android:layout_marginStart="18dp"
-        android:layout_marginEnd="18dp"
-        android:layout_marginBottom="4dp"
-        app:layout_constraintBottom_toBottomOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
-        <TextView
-            android:id="@+id/gameRewardText"
+        <include
+            android:id="@+id/buffOvertime"
+            layout="@layout/view_buff_chip" />
+
+        <include
+            android:id="@+id/buffPayday"
+            layout="@layout/view_buff_chip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="KETUK CELENGAN   +Rp15.000"
-            android:textColor="@color/ink"
-            android:fontFamily="monospace"
-            android:textSize="12sp" />
+            android:layout_marginTop="@dimen/space_xs" />
+    </LinearLayout>
+
+    <!-- Big tap plate: the second way to tap the piggy bank. A bright gold key; GameFragment turns it orange during LEMBUR. -->
+    <com.example.tabunganpintar.PixelButton
+        android:id="@+id/gameRewardText"
+        style="@style/Widget.TabunganPintar.PixelButton.Primary"
+        android:layout_width="wrap_content"
+        android:layout_height="62dp"
+        android:minWidth="250dp"
+        tools:text="KETUK  +Rp15K"
+        android:textSize="@dimen/text_heading"
+        app:layout_constraintBottom_toTopOf="@id/gameLifetime"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/gameLifetime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_small"
+        android:layout_marginBottom="@dimen/space_medium"
+        tools:text="TOTAL TERKUMPUL Rp0"
+        android:textColor="@color/muted"
+        android:textSize="@dimen/text_label"
+        app:layout_constraintBottom_toTopOf="@id/campusPanel"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- Campus boost: status on the left, toggle on the right. Background set in code. -->
+    <LinearLayout
+        android:id="@+id/campusPanel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/page_horizontal_padding"
+        android:layout_marginEnd="@dimen/page_horizontal_padding"
+        android:layout_marginBottom="@dimen/space_medium"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_medium"
+        android:paddingTop="@dimen/space_small"
+        android:paddingEnd="@dimen/space_small"
+        android:paddingBottom="@dimen/space_small"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <!-- Pin key: opens Peta Kampus (Praktek 11). Its pixel frame is set in GameFragment. -->
+        <FrameLayout
+            android:id="@+id/campusMapButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="@dimen/space_small"
+            android:clickable="true"
+            android:contentDescription="@string/campus_map_open_description"
+            android:focusable="true">
+
+            <com.example.tabunganpintar.PixelSpriteView
+                android:id="@+id/campusIcon"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
 
         <TextView
-            android:id="@+id/gameLifetime"
-            android:layout_width="wrap_content"
+            android:id="@+id/campusHint"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:text="TOTAL TERKUMPUL Rp0"
-            android:textColor="@color/arcade_gold"
-            android:fontFamily="monospace"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:layout_marginEnd="@dimen/space_small"
+            android:layout_weight="1"
+            android:text="@string/campus_hint_off"
+            android:textColor="@color/muted"
+            android:textSize="@dimen/text_caption" />
+
+        <com.example.tabunganpintar.PixelButton
+            android:id="@+id/campusButton"
+            android:layout_width="wrap_content"
+            android:layout_height="52dp"
+            android:text="@string/campus_button_on"
+            android:textSize="@dimen/text_label" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Styles for single views (Praktek 2, Custom Style): a layout picks one with style="@style/...", and an
+    attribute written on the tag itself overrides the style's value, as in the course's "Simpan & Lanjut"
+    example. themes.xml holds the app theme and the dialog overlay, which apply to a whole window.
+-->
+<resources>
+    <!--
+        Arcade keys (PixelButton). The base style is the secondary key: a dark face with a gold border and
+        a gold label, like BaseButtonStyle in the course. Primary and Ghost inherit from it by name and
+        change only the kind of key; a layout can still set app:pixelAccent or app:pixelLabel itself.
+    -->
+    <style name="Widget.TabunganPintar.PixelButton" parent="">
+        <item name="android:textSize">@dimen/text_caption</item>
+        <item name="pixelKey">accent</item>
+        <item name="pixelAccent">@color/gold</item>
+    </style>
+
+    <!-- The main action of a screen: a key filled with the accent and a key_ink label. -->
+    <style name="Widget.TabunganPintar.PixelButton.Primary">
+        <item name="pixelKey">primary</item>
+    </style>
+
+    <!-- A quiet action (KEMBALI, KELUAR): a flat outline frame with a muted label, no key travel. -->
+    <style name="Widget.TabunganPintar.PixelButton.Ghost">
+        <item name="pixelKey">ghost</item>
+        <item name="pixelAccent">@color/outline</item>
+        <item name="pixelLabel">@color/muted</item>
+    </style>
+
+    <!--
+        Icon key (ImageButton) of a toolbar, like the course's Toolbar Aksi: 48dp square, the 24dp pixel
+        icon tinted by state (color/pixel_icon_ink). Its pixel frame is set by stylePixelIconButton().
+    -->
+    <style name="Widget.TabunganPintar.IconButton" parent="Widget.AppCompat.ImageButton">
+        <item name="android:layout_width">@dimen/touch_target</item>
+        <item name="android:layout_height">@dimen/touch_target</item>
+        <!-- Drawn at its own size (2dp per pixel), so the pixel icon stays sharp. -->
+        <item name="android:scaleType">center</item>
+        <item name="tint">@color/pixel_icon_ink</item>
+    </style>
+
+    <!--
+        CheckBox and RadioButton on the panels: a pixel box/ring (drawable/pixel_checkbox, pixel_radio) in
+        gold, ink text, full touch height. The drawable goes in both android:button and buttonCompat, so
+        MaterialCheckBox keeps it instead of its own M3 box; Material tinting is off because the drawables
+        carry their own theme colors.
+    -->
+    <style name="Widget.TabunganPintar.CheckBox" parent="Widget.Material3.CompoundButton.CheckBox">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:paddingStart">@dimen/space_small</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:button">@drawable/pixel_checkbox</item>
+        <item name="buttonCompat">@drawable/pixel_checkbox</item>
+        <item name="buttonTint">@null</item>
+        <item name="buttonIconTint">@null</item>
+        <item name="useMaterialThemeColors">false</item>
+    </style>
+
+    <style name="Widget.TabunganPintar.RadioButton" parent="Widget.Material3.CompoundButton.RadioButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:paddingStart">@dimen/space_small</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:button">@drawable/pixel_radio</item>
+        <item name="buttonCompat">@drawable/pixel_radio</item>
+        <item name="buttonTint">@null</item>
+        <item name="useMaterialThemeColors">false</item>
+    </style>
+
+    <!-- Tab labels of the BottomNavigationView: the pixel font at caption size. -->
+    <style name="TextAppearance.TabunganPintar.Tab" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/silkscreen_bold</item>
+        <item name="fontFamily">@font/silkscreen_bold</item>
+        <item name="android:textSize">@dimen/text_caption</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <!-- Kejar Koin's start, pause and game over panels: a centred column. The pixel frame is set in code. -->
+    <style name="RushPanel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">center</item>
+        <item name="android:layout_marginStart">@dimen/rush_panel_margin</item>
+        <item name="android:layout_marginEnd">@dimen/rush_panel_margin</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">@dimen/space_large</item>
+    </style>
+
+    <style name="RushPanelTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/gold</item>
+        <item name="android:textSize">@dimen/text_title</item>
+    </style>
+
+    <style name="RushPanelButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/touch_target</item>
+        <item name="android:layout_marginTop">@dimen/space_small</item>
+        <item name="android:textSize">@dimen/text_body</item>
+    </style>
+
+    <!-- Kejar Koin panel keys: the panel button layout with the primary orange key or a ghost key. -->
+    <style name="RushPanelButton.Primary">
+        <item name="pixelKey">primary</item>
+        <item name="pixelAccent">@color/orange</item>
+    </style>
+
+    <style name="RushPanelButton.Ghost">
+        <item name="pixelKey">ghost</item>
+        <item name="pixelAccent">@color/outline</item>
+        <item name="pixelLabel">@color/muted</item>
+    </style>
+</resources>

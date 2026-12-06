@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Day (TERANG) values; the night ones (GELAP) are in values-night/bools.xml (Praktek 7). -->
+<resources>
+    <!-- Dark status and navigation bar icons on the light page. -->
+    <bool name="light_system_bars">true</bool>
+    <!-- Stars and shooting stars on the Main stage are drawn at night only. -->
+    <bool name="stage_stars">false</bool>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Custom attributes of PixelButton (Praktek 2, Custom Style), so a layout or a style in styles.xml
+        can pick the kind of arcade key and its colors, as the course's PrimaryButtonStyle picks
+        backgroundTint and textColor. Code can still change the key later (setPrimary, setAccent, setGhost).
+    -->
+    <declare-styleable name="PixelButton">
+        <!-- accent: dark face with an accent border; primary: face filled with the accent; ghost: flat frame. -->
+        <attr name="pixelKey" format="enum">
+            <enum name="accent" value="0" />
+            <enum name="primary" value="1" />
+            <enum name="ghost" value="2" />
+        </attr>
+        <!-- Border or face color. Default: gold, or outline for a ghost key. -->
+        <attr name="pixelAccent" format="color" />
+        <!-- Label color. Default: gold, key_ink on a primary key, muted on a ghost key. -->
+        <attr name="pixelLabel" format="color" />
+    </declare-styleable>
+</resources>

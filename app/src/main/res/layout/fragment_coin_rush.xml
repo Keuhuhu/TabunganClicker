@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Kejar Koin (Praktek 5, studi kasus "Tap the Target"). Every element is in this one FrameLayout, and the
+    order of its children is the order of the layers, from the back:
+    1. the background ImageView (one of three gradients, picked at random each round);
+    2. the sky decoration (stars, falling coins, skyline);  3. the round's HUD (coins, time, pause);
+    4. the time bar;  5. the play area with the coin and the "+Rp" text;  6. the 3-2-1 countdown;
+    7-9. the start, pause and game over overlays, which cover everything under them.
+    Panel frames are set in CoinRushFragment; button looks come from styles.xml.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rushRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/rushBackground"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/bg_coin_rush" />
+
+    <com.example.tabunganpintar.RushSkyView
+        android:id="@+id/rushSky"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Score and time side by side (LinearLayout horizontal), on a pixel bar set in code. -->
+    <LinearLayout
+        android:id="@+id/rushHud"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/rush_hud_height"
+        android:layout_gravity="top"
+        android:layout_marginStart="@dimen/space_small"
+        android:layout_marginTop="@dimen/space_xs"
+        android:layout_marginEnd="@dimen/space_small"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_medium"
+        android:paddingEnd="@dimen/space_xs">
+
+        <com.example.tabunganpintar.PixelTextView
+            android:id="@+id/tvRushScore"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/gold"
+            android:textSize="@dimen/text_heading" />
+
+        <com.example.tabunganpintar.PixelTextView
+            android:id="@+id/tvRushTime"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:textColor="@color/ink"
+            android:textSize="@dimen/text_heading" />
+
+        <com.example.tabunganpintar.PixelButton
+            android:id="@+id/btnRushPause"
+            style="@style/Widget.TabunganPintar.PixelButton.Ghost"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/touch_target"
+            android:contentDescription="@string/rush_pause_description"
+            android:text="@string/rush_pause"
+            android:textSize="@dimen/text_caption"
+            app:pixelLabel="@color/ink" />
+    </LinearLayout>
+
+    <!-- Time left, one segment per two seconds; it turns red in the last five seconds. -->
+    <com.example.tabunganpintar.PixelMeterView
+        android:id="@+id/rushTimeBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/rush_meter_height"
+        android:layout_gravity="top"
+        android:layout_marginStart="@dimen/page_horizontal_padding"
+        android:layout_marginTop="@dimen/rush_meter_top"
+        android:layout_marginEnd="@dimen/page_horizontal_padding" />
+
+    <!-- The coin moves inside this area (target.x / target.y), below the round's HUD and time bar. -->
+    <FrameLayout
+        android:id="@+id/rushPlayArea"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="@dimen/rush_play_top"
+        android:clipChildren="false">
+
+        <!-- The target: a glow with the ring of lights that shows when the coin will jump, and the coin. -->
+        <FrameLayout
+            android:id="@+id/rushTarget"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:clickable="true"
+            android:contentDescription="@string/rush_coin_description"
+            android:focusable="true"
+            android:visibility="invisible">
+
+            <com.example.tabunganpintar.RushHaloView
+                android:id="@+id/rushHalo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <com.example.tabunganpintar.PixelSpriteView
+                android:id="@+id/rushCoin"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
+
+        <com.example.tabunganpintar.PixelTextView
+            android:id="@+id/tvRushPop"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
+            android:textColor="@color/gold"
+            android:textSize="@dimen/text_heading"
+            android:visibility="invisible" />
+    </FrameLayout>
+
+    <!-- 3, 2, 1, MULAI! before a round starts or resumes; read out by screen readers. -->
+    <com.example.tabunganpintar.PixelTextView
+        android:id="@+id/tvRushCountdown"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:accessibilityLiveRegion="polite"
+        android:textColor="@color/gold"
+        android:textSize="@dimen/rush_countdown_text"
+        android:visibility="gone" />
+
+    <!-- Start: the rules, the record and MULAI. -->
+    <FrameLayout
+        android:id="@+id/rushStartOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/rush_scrim">
+
+        <LinearLayout
+            android:id="@+id/rushStartPanel"
+            style="@style/RushPanel">
+
+            <!-- A spinning gold coin (BonusCoinView) is added above the title in code. -->
+            <com.example.tabunganpintar.PixelTextView
+                android:id="@+id/tvRushStartTitle"
+                style="@style/RushPanelTitle"
+                android:text="@string/rush_title" />
+
+            <!-- What one coin is worth: ten taps of the piggy bank. -->
+            <com.example.tabunganpintar.PixelTextView
+                android:id="@+id/tvRushStartValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:textColor="@color/gold"
+                android:textSize="@dimen/text_title" />
+
+            <TextView
+                android:id="@+id/tvRushStartValueNote"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/muted"
+                android:textSize="@dimen/text_caption" />
+
+            <TextView
+                android:id="@+id/tvRushRules"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:gravity="center_horizontal"
+                android:textColor="@color/ink"
+                android:textSize="@dimen/text_body" />
+
+            <com.example.tabunganpintar.PixelTextView
+                android:id="@+id/tvRushStartBest"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_medium"
+                android:textColor="@color/gold"
+                android:textSize="@dimen/text_label" />
+
+            <com.example.tabunganpintar.PixelButton
+                android:id="@+id/btnRushStart"
+                style="@style/RushPanelButton.Primary"
+                android:layout_marginTop="@dimen/space_medium"
+                android:text="@string/rush_start" />
+
+            <com.example.tabunganpintar.PixelButton
+                android:id="@+id/btnRushStartExit"
+                style="@style/RushPanelButton.Ghost"
+                android:text="@string/rush_exit" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Pause: the timer is cancelled and the coin hidden until LANJUTKAN. -->
+    <FrameLayout
+        android:id="@+id/rushPauseOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/rush_scrim"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/rushPausePanel"
+            style="@style/RushPanel">
+
+            <com.example.tabunganpintar.PixelTextView
+                android:id="@+id/tvRushPausedTitle"
+                style="@style/RushPanelTitle"
+                android:text="@string/rush_paused_title" />
+
+            <TextView
+                android:id="@+id/tvRushPausedScore"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:textColor="@color/ink"
+                android:textSize="@dimen/text_body" />
+
+            <com.example.tabunganpintar.PixelButton
+                android:id="@+id/btnRushResume"
+                style="@style/RushPanelButton.Primary"
+                android:layout_marginTop="@dimen/space_medium"
+                android:text="@string/rush_resume" />
+
+            <com.example.tabunganpintar.PixelButton
+                android:id="@+id/btnRushRestart"
+                style="@style/RushPanelButton.Ghost"
+                android:text="@string/rush_restart"
+                app:pixelLabel="@color/gold" />
+
+            <com.example.tabunganpintar.PixelButton
+                android:id="@+id/btnRushPauseExit"
+                style="@style/RushPanelButton.Ghost"
+                android:text="@string/rush_exit" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Game over: shown with an alpha animation when the 30 seconds run out. -->
+    <FrameLayout
+        android:id="@+id/rushOverOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/rush_scrim"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/rushOverPanel"
+            style="@style/RushPanel">
+
+            <com.example.tabunganpintar.PixelTextView
+                android:id="@+id/tvRushOverTitle"
+                style="@style/RushPanelTitle"
+                android:text="@string/rush_over_title" />
+
+            <com.example.tabunganpintar.PixelTextView
+                android:id="@+id/tvRushOverCoins"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:textColor="@color/gold"
+                android:textSize="@dimen/text_balance" />
+
+            <TextView
+                android:id="@+id/tvRushOverEarned"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:textColor="@color/ink"
+                android:textSize="@dimen/text_body" />
+
+            <com.example.tabunganpintar.PixelTextView
+                android:id="@+id/tvRushNewBest"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:text="@string/rush_new_best"
+                android:textColor="@color/orange"
+                android:textSize="@dimen/text_heading"
+                android:visibility="gone" />
+
+            <com.example.tabunganpintar.PixelTextView
+                android:id="@+id/tvRushOverBest"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:textColor="@color/muted"
+                android:textSize="@dimen/text_label" />
+
+            <com.example.tabunganpintar.PixelButton
+                android:id="@+id/btnRushAgain"
+                style="@style/RushPanelButton.Primary"
+                android:layout_marginTop="@dimen/space_medium"
+                android:text="@string/rush_play_again" />
+
+            <com.example.tabunganpintar.PixelButton
+                android:id="@+id/btnRushOverExit"
+                style="@style/RushPanelButton.Ghost"
+                android:text="@string/rush_exit" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pixel CheckBox, unticked: a gold box with cut corners over a recessed well, and a hard shadow. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="12"
+    android:viewportHeight="12">
+    <path
+        android:fillColor="@color/pixel_shadow"
+        android:pathData="M2,1h9v1h1v9h-1v1h-9v-1h-1v-9h1z" />
+    <path
+        android:fillColor="@color/pixel_toggle_ink"
+        android:pathData="M1,0h9v1h1v9h-1v1h-9v-1h-1v-9h1z" />
+    <path
+        android:fillColor="@color/panel_inset"
+        android:pathData="M1,1h9v9h-9z" />
+    <path
+        android:fillColor="@color/outline"
+        android:pathData="M1,1h9v1h-9z" />
+</vector>
