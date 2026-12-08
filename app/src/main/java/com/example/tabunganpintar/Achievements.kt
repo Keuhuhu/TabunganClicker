@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 
 /**
  * One achievement of Pencapaian. [progress] reads the running game and the achievement opens once it
- * reaches [target]. An [eventOnly] achievement (the jackpot) has no running value: MainActivity unlocks it
+ * reaches [target]. An [eventOnly] achievement (a Legendary pet) has no running value: MainActivity unlocks it
  * when the event happens. Achievements are cosmetic: they give nothing and change nothing in the game.
  */
 internal class AchievementSpec(
@@ -23,6 +23,7 @@ internal class AchievementSpec(
 
 /** The catalog, in the order shown. Ids are stored in Room, so they must never change. */
 internal object Achievements {
+    /** A Legendary gacha pet. The id is from the old slot jackpot; it is stored in Room, so it stays. */
     const val JACKPOT = "jackpot"
 
     private fun units(snapshot: GameSnapshot): Long = snapshot.producerCounts.values.sumOf { it.toLong() }
@@ -67,7 +68,7 @@ internal object Achievements {
         AchievementSpec("balance_100m", R.string.ach_balance_100m, R.string.ach_balance_100m_desc, Sprites.CROWN, 100_000_000, money = true) {
             it.state.balance
         },
-        AchievementSpec(JACKPOT, R.string.ach_jackpot, R.string.ach_jackpot_desc, Sprites.TAB_JUDI, 1, eventOnly = true),
+        AchievementSpec(JACKPOT, R.string.ach_jackpot, R.string.ach_jackpot_desc, Sprites.TAB_GACHA, 1, eventOnly = true),
         AchievementSpec("campus_boost", R.string.ach_campus_boost, R.string.ach_campus_boost_desc, Sprites.PIN, 1) {
             if (it.incomeMultiplier >= 2) 1L else 0L
         }

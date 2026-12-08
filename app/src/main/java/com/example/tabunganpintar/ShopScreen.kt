@@ -483,7 +483,7 @@ internal fun producerAccent(context: Context, index: Int): Int = context.getColo
     }
 )
 
-/** Accent of an upgrade: green once owned, its own color for VIP and jackpot, otherwise by position. */
+/** Accent of an upgrade: green once owned, its own color for the gacha ticket and charm, otherwise by position. */
 internal fun upgradeAccent(context: Context, upgrade: UpgradeSpec, index: Int, owned: Boolean): Int = when {
     owned -> context.getColor(R.color.green)
     upgrade.id == "vip" -> context.getColor(R.color.violet)

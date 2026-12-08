@@ -47,7 +47,7 @@ internal object PixelPalette {
         else -> null
     }
 
-    // Fixed art colors for things drawn the same in GELAP and TERANG (slot cabinet, piggy bank): the
+    // Fixed art colors for things drawn the same in GELAP and TERANG (gacha machine, piggy bank): the
     // night palette's gold, gold_dark, gold_light, frame, red, orange and pixel_shadow (Praktek 7).
     val ART_GOLD = 0xFFFFD55A.toInt()
     val ART_GOLD_DARK = 0xFF8B6725.toInt()
@@ -280,18 +280,18 @@ internal object Sprites {
         "...bbbbb....",
         "...BBBBB...."
     )
-    val TAB_JUDI = PixelSprite(
-        "...kkkkkkkkk",
-        "..k+++++++mk",
-        ".kkkkkkkkkmk",
-        ".kwwwwwwwkmk",
-        ".kwrwwwrwkmk",
-        ".kwwwwwwwkmk",
-        ".kwwwrwwwkmk",
-        ".kwwwwwwwkmk",
-        ".kwrwwwrwkk.",
-        ".kwwwwwwwk..",
-        ".kkkkkkkkk..",
+    val TAB_GACHA = PixelSprite(
+        "...xxxxxx...",
+        ".xxrrrrrrxx.",
+        ".xr+rrrrrrx.",
+        "xr+rrrrrrrRx",
+        "xrrrrxxrrrRx",
+        "xxxxx++xxxxx",
+        "xwwwx++xwwmx",
+        "xwwwwxxwwwmx",
+        ".xwwwwwwwmx.",
+        ".xxwwwwmmxx.",
+        "...xxxxxx...",
         "............"
     )
     val PIG_BODY = PixelSprite(

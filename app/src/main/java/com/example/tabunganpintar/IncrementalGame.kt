@@ -25,7 +25,15 @@ data class IncrementalGameState(
     val lossInsurance: Boolean = false,
     val luckyCoin: Boolean = false,
     val lastUpdatedAtMillis: Long = 0,
-    val lastLocationBonusAtMillis: Long = 0
+    val lastLocationBonusAtMillis: Long = 0,
+    val gachaPulls: Long = 0,
+    /** Paid for gacha pulls, minus refunds for spare copies. */
+    val gachaSpent: Long = 0,
+    val pullsSinceLegendary: Int = 0,
+    /** Copies owned per pet id; saved in its own table (pets). */
+    val pets: Map<String, Int> = emptyMap(),
+    /** The companion beside the piggy bank, whose bonus counts; null when none is out. */
+    val activePet: String? = null
 ) {
     fun toEntity() = IncrementalStateEntity(
         balance = balance,
@@ -47,14 +55,18 @@ data class IncrementalGameState(
         lossInsurance = lossInsurance,
         luckyCoin = luckyCoin,
         lastUpdatedAtMillis = lastUpdatedAtMillis,
-        lastLocationBonusAtMillis = lastLocationBonusAtMillis
+        lastLocationBonusAtMillis = lastLocationBonusAtMillis,
+        gachaPulls = gachaPulls,
+        gachaSpent = gachaSpent,
+        pullsSinceLegendary = pullsSinceLegendary,
+        activePet = activePet
     )
 
     companion object {
         const val STARTING_BALANCE = 500_000L
         const val CLICK_INCOME = 15_000L
         const val OFFLINE_CAP_MS = 8 * 60 * 60 * 1000L
-        fun from(entity: IncrementalStateEntity) = IncrementalGameState(
+        fun from(entity: IncrementalStateEntity, pets: Map<String, Int>) = IncrementalGameState(
             balance = entity.balance,
             totalEarned = entity.totalEarned,
             totalSpent = entity.totalSpent,
@@ -74,7 +86,12 @@ data class IncrementalGameState(
             lossInsurance = entity.lossInsurance,
             luckyCoin = entity.luckyCoin,
             lastUpdatedAtMillis = entity.lastUpdatedAtMillis,
-            lastLocationBonusAtMillis = entity.lastLocationBonusAtMillis
+            lastLocationBonusAtMillis = entity.lastLocationBonusAtMillis,
+            gachaPulls = entity.gachaPulls,
+            gachaSpent = entity.gachaSpent,
+            pullsSinceLegendary = entity.pullsSinceLegendary,
+            pets = pets,
+            activePet = entity.activePet
         )
     }
 }
@@ -100,20 +117,6 @@ data class UpgradeSpec(
     val description: String,
     val cost: Long
 )
-
-/** Kind of spin result; payouts are decided in [IncrementalGame.gamble], the text lives in string resources. */
-enum class GambleOutcome { OPENING_BONUS, LOSS, WIN, JACKPOT }
-
-/** [insured] is true when Loss Insurance refunded part of a lost stake. */
-data class GambleResult(
-    val stake: Long,
-    val payout: Long,
-    val outcome: GambleOutcome,
-    val insured: Boolean,
-    val scripted: Boolean
-) {
-    val net: Long get() = payout - stake
-}
 
 /** What a golden bonus coin on the Main screen gives: LEMBUR, GAJIAN or REZEKI NOMPLOK (texts in string resources). */
 enum class GoldenBuff { OVERTIME, PAYDAY, WINDFALL }
@@ -141,32 +144,16 @@ object IncrementalGame {
     )
     val upgrades = listOf(
         UpgradeSpec("double_click", "Kerja Ganda", "Klik kerja menghasilkan 2× uang.", 1_000_000),
-        UpgradeSpec("vip", "Akses Meja VIP", "Membuka taruhan bebas: geser persentase saldo 1–100%.", 350_000),
-        UpgradeSpec("jackpot", "Peluang Jackpot ×2", "Peluang Jackpot normal naik dari 1% menjadi 2%.", 250_000),
+        UpgradeSpec("vip", "Tiket Gacha 10×", "Membuka tombol tarik 10× di Gacha.", 350_000),
+        UpgradeSpec("jackpot", "Jimat Keberuntungan", "Peluang pet Legendaris naik dari 3% menjadi 6%.", 250_000),
         UpgradeSpec("auto_tap_cat", "Autotap Kucing", "Pemasukan otomatis setara satu klik setiap 10 detik.", 2_500_000),
         UpgradeSpec("reinforced_piggy_bank", "Celengan Baja", "Nilai dasar klik bertambah 50%.", 2_000_000),
         UpgradeSpec("cashier24h", "Kasir 24 Jam", "Pemasukan semua usaha bertambah 25%.", 10_000_000),
         UpgradeSpec("wholesale_discount", "Kartu Diskon Grosir", "Harga pembelian usaha mendapat diskon 15%.", 5_000_000),
         UpgradeSpec("time_machine_diy", "Mesin Waktu DIY", "Batas pemasukan offline bertambah dua jam.", 20_000_000),
-        UpgradeSpec("loss_insurance", "Asuransi Boncos", "Saat kalah, 25% nilai taruhan dikembalikan.", 4_000_000),
+        UpgradeSpec("loss_insurance", "Asuransi Duplikat", "Pengembalian pet berlebih naik dari 25% menjadi 50%.", 4_000_000),
         UpgradeSpec("lucky_coin", "Koin Keberuntungan", "Setiap klik mendapat tambahan Rp10.000.", 2_000_000)
     )
-    val regularStakes = listOf(500_000L, 5_000_000L)
-
-    /** Percent choices for the VIP slider; the stake is that share of the current balance. */
-    val vipPercentRange = 1..100
-
-    /** VIP stake for [percent] of [balance], rounded down to whole Rupiah; 0 when nothing can be bet. */
-    fun vipStake(balance: Long, percent: Int): Long {
-        val p = percent.coerceIn(vipPercentRange.first, vipPercentRange.last)
-        if (balance <= 0L) return 0L
-        return if (p == 100) balance else (balance / 100) * p + (balance % 100) * p / 100
-    }
-
-    /** A regular stake is always allowed; any other positive amount needs the VIP table. */
-    fun isStakeAllowed(state: IncrementalGameState, stake: Long): Boolean =
-        stake > 0L && stake <= state.balance && (stake in regularStakes || state.vipUnlocked)
-
     fun multiplyIncome(amount: Long, multiplier: Int): Long =
         safeMultiply(amount, multiplier.coerceAtLeast(1).toLong())
 
@@ -192,7 +179,7 @@ object IncrementalGame {
     ): Long {
         val baseIncome = safeMultiply(spec.incomePerSecond, count.coerceAtLeast(0).toLong())
         val cashierIncome = if (state.cashier24h) scale(baseIncome, 125, 100) else baseIncome
-        return multiplyIncome(cashierIncome, incomeMultiplier)
+        return multiplyIncome(scale(cashierIncome, Pets.incomePercent(state), 100), incomeMultiplier)
     }
 
     fun passiveIncomePerSecond(owned: Map<String, Int>, state: IncrementalGameState): Long {
@@ -208,7 +195,7 @@ object IncrementalGame {
         if (state.hasDoubleClick) reward = safeMultiply(reward, 2)
         if (state.reinforcedPiggyBank) reward = scale(reward, 150, 100)
         if (state.luckyCoin) reward = safeAdd(reward, 10_000)
-        return reward
+        return scale(reward, Pets.tapPercent(state), 100)
     }
 
     fun clickReward(state: IncrementalGameState, incomeMultiplier: Int = 1): Long =
@@ -253,7 +240,7 @@ object IncrementalGame {
     const val COIN_RUSH_CLICKS = 10L
 
     /** A plain bonus coin on the Main screen pays this many tap rewards. */
-    const val BONUS_COIN_CLICKS = 2L
+    const val BONUS_COIN_CLICKS = 5L
 
     /** One plain bonus coin on Main: [BONUS_COIN_CLICKS] tap rewards, with the tap upgrades and the campus boost. */
     fun bonusCoinReward(state: IncrementalGameState, incomeMultiplier: Int = 1): Long =
@@ -274,27 +261,31 @@ object IncrementalGame {
     )
 
     // Bonus coins on the Main screen (the game's own names and numbers). A plain coin pays bonusCoinReward
-    // (less than a Kejar Koin coin). A golden coin gives one of the GoldenBuff kinds. The two timed buffs live only in
-    // memory: they never apply to gambling, Kejar Koin, offline income or the campus multiplier.
+    // (less than a Kejar Koin coin). A golden coin gives one of the GoldenBuff kinds, each worth clearly more
+    // than a plain coin. The two timed buffs live only in
+    // memory: they never apply to Kejar Koin, offline income or the campus multiplier.
 
     /** LEMBUR: piggy-bank taps (and their combo bonus) pay this many times as much. */
-    const val OVERTIME_TAP_MULTIPLIER = 5
+    const val OVERTIME_TAP_MULTIPLIER = 10
     const val OVERTIME_MILLIS = 15_000L
 
     /** GAJIAN: recurring income pays this many times as much. */
-    const val PAYDAY_PASSIVE_MULTIPLIER = 3
+    const val PAYDAY_PASSIVE_MULTIPLIER = 6
     const val PAYDAY_MILLIS = 30_000L
 
     /** REZEKI NOMPLOK pays this many seconds of recurring income at once... */
-    const val WINDFALL_SECONDS = 60L
+    const val WINDFALL_SECONDS = 150L
     /** ...but at least this many tap rewards, so it is worth something before the first business. */
-    const val WINDFALL_MIN_CLICKS = 20L
+    const val WINDFALL_MIN_CLICKS = 50L
 
-    /** REZEKI NOMPLOK: a minute of recurring income, or 20 tap rewards if that is more (campus boost included). */
+    /**
+     * REZEKI NOMPLOK: [WINDFALL_SECONDS] of recurring income, or [WINDFALL_MIN_CLICKS] tap rewards if that is
+     * more (campus boost included).
+     */
     fun windfallReward(state: IncrementalGameState, owned: Map<String, Int>, incomeMultiplier: Int = 1): Long {
-        val minute = multiplyIncome(safeMultiply(passiveIncomePerSecond(owned, state), WINDFALL_SECONDS), incomeMultiplier)
+        val passive = multiplyIncome(safeMultiply(passiveIncomePerSecond(owned, state), WINDFALL_SECONDS), incomeMultiplier)
         val floor = safeMultiply(clickReward(state, incomeMultiplier), WINDFALL_MIN_CLICKS)
-        return maxOf(minute, floor)
+        return maxOf(passive, floor)
     }
 
     /**
@@ -339,40 +330,7 @@ object IncrementalGame {
         )
     }
 
-    fun gamble(
-        state: IncrementalGameState,
-        stake: Long,
-        random: Double = Math.random(),
-        incomeMultiplier: Int = 1
-    ): Pair<IncrementalGameState, GambleResult>? {
-        if (!isStakeAllowed(state, stake)) return null
-        val scripted = state.scriptedWinsUsed < 2
-        val outcome = when {
-            scripted -> GambleOutcome.OPENING_BONUS
-            random < if (state.jackpotUpgrade) 0.84 else 0.85 -> GambleOutcome.LOSS
-            random < if (state.jackpotUpgrade) 0.98 else 0.99 -> GambleOutcome.WIN
-            else -> GambleOutcome.JACKPOT
-        }
-        val basePayout = when (outcome) {
-            GambleOutcome.OPENING_BONUS, GambleOutcome.WIN -> safeMultiply(stake, 2)
-            GambleOutcome.JACKPOT -> safeMultiply(stake, 10)
-            GambleOutcome.LOSS -> 0L
-        }
-        val insuranceRefund = if (basePayout == 0L && state.lossInsurance) stake / 4 else 0L
-        val payout = multiplyIncome(safeAdd(basePayout, insuranceRefund), incomeMultiplier)
-        val result = GambleResult(stake, payout, outcome, insured = insuranceRefund > 0L, scripted = scripted)
-        return state.copy(
-            balance = safeAdd(state.balance - stake, payout),
-            totalEarned = safeAdd(state.totalEarned, payout),
-            totalSpent = safeAdd(state.totalSpent, stake),
-            gambleSpins = safeAdd(state.gambleSpins, 1),
-            gambleStake = safeAdd(state.gambleStake, stake),
-            gamblePayout = safeAdd(state.gamblePayout, payout),
-            scriptedWinsUsed = state.scriptedWinsUsed + if (scripted) 1 else 0
-        ) to result
-    }
-
-    private fun safeAdd(a: Long, b: Long): Long = if (b > 0 && a > Long.MAX_VALUE - b) Long.MAX_VALUE else a + b
+    internal fun safeAdd(a: Long, b: Long): Long = if (b > 0 && a > Long.MAX_VALUE - b) Long.MAX_VALUE else a + b
     private fun safeMultiply(a: Long, b: Long): Long = if (a <= 0 || b <= 0) 0 else if (a > Long.MAX_VALUE / b) Long.MAX_VALUE else a * b
     private fun scale(amount: Long, numerator: Long, denominator: Long): Long = safeMultiply(amount, numerator) / denominator
 }

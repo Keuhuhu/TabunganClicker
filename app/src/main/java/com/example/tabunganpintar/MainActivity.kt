@@ -25,6 +25,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.tabunganpintar.data.GameDatabase
 import com.example.tabunganpintar.data.GameRepository
+import com.example.tabunganpintar.data.PetEntity
 import com.example.tabunganpintar.data.ProducerEntity
 import com.example.tabunganpintar.data.AchievementEntity
 import com.example.tabunganpintar.data.AchievementRepository
@@ -32,6 +33,7 @@ import com.example.tabunganpintar.online.OnlineAccount
 import com.example.tabunganpintar.online.SessionManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -68,7 +70,7 @@ class MainActivity : AppCompatActivity() {
     private var milestoneLevel = -1
     /** Ids unlocked in Room or being unlocked; null until the catalog sync after loading the save. */
     private var unlockedAchievements: MutableSet<String>? = null
-    /** Unlocked during a held spin (the jackpot); celebrated once the reels have stopped. */
+    /** Unlocked during a gacha pull (the Legendary); celebrated once its reveal has closed. */
     private val heldAchievementCelebrations = mutableListOf<AchievementSpec>()
     private var currentTabIndex = -1
     /** An auth email link arrived before the save finished loading: open Rekor once it has. */
@@ -89,7 +91,7 @@ class MainActivity : AppCompatActivity() {
     val gameSnapshots = mutableGameSnapshot.asStateFlow()
 
     val ownedProducers: Map<String, Int> get() = producerCounts
-    /** The campus multiplier only; the bonus-coin buffs below never change it (gambling, Kejar Koin, Shop use it). */
+    /** The campus multiplier only; the bonus-coin buffs below never change it (Kejar Koin and Shop use it). */
     val incomeMultiplier: Int
         get() = if (campusLocationStatus is CampusLocationCheck.OnCampus) 2 else 1
     val campusLocationMonitoring: Boolean get() = campusLocationMonitor.isRunning
@@ -177,11 +179,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
         lifecycleScope.launch {
+            val loadedPets = withContext(databaseDispatcher) { repository.loadPets() }.associate { it.petId to it.copies }
             val loaded = withContext(databaseDispatcher) {
                 Triple(repository.loadIncrementalState(), repository.loadProducers(), System.currentTimeMillis())
             }
             producerCounts = loaded.second.associate { it.producerId to it.count }
-            gameState = loaded.first?.let(IncrementalGameState::from)
+            gameState = loaded.first?.let { IncrementalGameState.from(it, loadedPets) }
                 ?: IncrementalGameState(lastUpdatedAtMillis = loaded.third)
             val awayMillis = loaded.third - gameState!!.lastUpdatedAtMillis
             val (updated, offlineIncome) = IncrementalGame.accrue(gameState!!, producerCounts, loaded.third)
@@ -206,7 +209,7 @@ class MainActivity : AppCompatActivity() {
                 requestedTab != null && openTab(requestedTab) -> Unit
                 restoredTab == 1 -> showShop()
                 restoredTab == 2 -> showStats()
-                restoredTab == 3 -> showGambling()
+                restoredTab == 3 -> showGacha()
                 else -> showGame()
             }
             // After the first screen is up: Pencapaian's catalog and the save's already reached achievements.
@@ -225,7 +228,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Opens the tab a notification names: "main", "shop", "rekor" or "judi" (the "tab" data key of an
+     * Opens the tab a notification names: "main", "shop", "rekor" or "gacha" (the "tab" data key of an
      * FCM message). Returns false for anything else, which leaves the current screen as it is.
      */
     private fun openTab(name: String): Boolean {
@@ -233,7 +236,7 @@ class MainActivity : AppCompatActivity() {
             GameNotifications.TAB_MAIN -> showGame()
             GameNotifications.TAB_SHOP -> showShop()
             GameNotifications.TAB_STATS -> showStats()
-            GameNotifications.TAB_GAMBLING -> showGambling()
+            GameNotifications.TAB_GACHA, GameNotifications.TAB_GACHA_OLD -> showGacha()
             else -> return false
         }
         return true
@@ -255,7 +258,7 @@ class MainActivity : AppCompatActivity() {
         tabBarBackground = TabBarDrawable(this)
         bottomNav.background = tabBarBackground
         val font = pixelFont(this)
-        listOf(Sprites.TAB_MAIN, Sprites.TAB_SHOP, Sprites.TAB_STATS, Sprites.TAB_JUDI).forEachIndexed { index, sprite ->
+        listOf(Sprites.TAB_MAIN, Sprites.TAB_SHOP, Sprites.TAB_STATS, Sprites.TAB_GACHA).forEachIndexed { index, sprite ->
             bottomNav.menu.findItem(tabIds[index]).icon = StateListDrawable().apply {
                 addState(intArrayOf(android.R.attr.state_checked), PixelSpriteDrawable(this@MainActivity, sprite))
                 addState(intArrayOf(), PixelSpriteDrawable(this@MainActivity, sprite, dim = 0.6f))
@@ -275,7 +278,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_home -> showGame()
                 R.id.nav_game -> showShop()
                 R.id.nav_history -> showStats()
-                R.id.nav_learn -> showGambling()
+                R.id.nav_learn -> showGacha()
                 else -> return@setOnItemSelectedListener false
             }
             true
@@ -439,18 +442,29 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
-    suspend fun placeBet(stake: Long): GambleResult? {
+    /** Pays for and draws [count] gacha pulls (1 or 10); null when they cannot be paid. Saved before anything is shown. */
+    suspend fun pullGacha(count: Int): List<PetPull>? {
         accrueBeforeAction()
-        val result = IncrementalGame.gamble(
-            gameState ?: return null,
-            stake,
-            incomeMultiplier = incomeMultiplier
-        ) ?: return null
-        gameState = result.first
-        if (result.second.outcome == GambleOutcome.JACKPOT) unlockEventAchievement(Achievements.JACKPOT)
+        val (state, pulls) = Pets.pull(gameState ?: return null, count) ?: return null
+        gameState = state
+        // Must finish even when the screen goes away (rotation), or the pull would be paid without its pets.
+        withContext(NonCancellable + databaseDispatcher) {
+            repository.saveGacha(state.toEntity(), state.pets.map { (id, copies) -> PetEntity(id, copies) })
+        }
+        lastPersistedStateAtMillis = state.lastUpdatedAtMillis
+        if (pulls.any { Pets.find(it.petId)?.rarity == PetRarity.LEGENDARY }) unlockEventAchievement(Achievements.JACKPOT)
+        publishSnapshot()
+        return pulls
+    }
+
+    /** Puts an owned pet beside the piggy bank, or none with null. Income so far is paid at the old bonus first. */
+    suspend fun setCompanion(petId: String?) {
+        accrueBeforeAction()
+        val state = gameState ?: return
+        if (petId != null && (state.pets[petId] ?: 0) <= 0) return
+        gameState = state.copy(activePet = petId)
         saveStateOnly()
         publishSnapshot()
-        return result.second
     }
 
     fun startCampusIncomeBoost(): Boolean {
@@ -544,7 +558,7 @@ class MainActivity : AppCompatActivity() {
     fun showGame() = showFragment(GameFragment(), R.id.nav_home)
     fun showShop() = showFragment(ShopFragment(), R.id.nav_game)
     fun showStats() = showFragment(StatsFragment(), R.id.nav_history)
-    fun showGambling() = showFragment(GamblingFragment(), R.id.nav_learn)
+    fun showGacha() = showFragment(GachaFragment(), R.id.nav_learn)
 
     /**
      * Opens Peta Kampus over the Main tab (Praktek 11). It goes on the back stack, so the device Back
@@ -613,7 +627,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Keeps the money HUD from changing for [millis], so a slot spin does not give its result away.
+     * Keeps the money HUD from changing for [millis], so a gacha pull does not give its result away.
      * Snapshots that arrive meanwhile are applied when the hold ends or [releaseHud] is called.
      */
     fun holdHud(millis: Long) {
@@ -770,7 +784,7 @@ class MainActivity : AppCompatActivity() {
         androidx.core.os.ConfigurationCompat.getLocales(resources.configuration)[0] ?: java.util.Locale.getDefault()
 
     /**
-     * Runs with the HUD, after a spin hold, so an achievement never gives a spin's result away. Newly
+     * Runs with the HUD, after a gacha hold, so an achievement never gives a pull's result away. Newly
      * reached achievements are marked at once (no double unlock) and written to Room; only a row this call
      * really unlocked is celebrated.
      */
@@ -791,8 +805,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * An achievement that is an event rather than a value (the jackpot): saved right away, celebrated when
-     * the HUD next updates, which during a spin is after the reels stop.
+     * An achievement that is an event rather than a value (a Legendary pet): saved right away, celebrated
+     * when the HUD next updates, which during a pull is after the reveal closes.
      */
     private suspend fun unlockEventAchievement(id: String) {
         val unlocked = unlockedAchievements ?: return

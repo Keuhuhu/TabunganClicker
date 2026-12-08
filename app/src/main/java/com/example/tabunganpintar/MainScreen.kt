@@ -32,10 +32,12 @@ class GameFragment : Fragment() {
     private lateinit var backdrop: ArcadeBackdropView
     private lateinit var rewardButton: PixelButton
     private lateinit var lifetimeText: TextView
-    private lateinit var piggyStage: FrameLayout
+    private lateinit var piggyStage: PiggyStageLayout
     private lateinit var piggyBank: PiggyBankView
     private lateinit var locationButton: PixelButton
-    private lateinit var locationHintText: TextView
+    private lateinit var campusStatus: View
+    private lateinit var campusTitle: TextView
+    private lateinit var campusDetail: TextView
     private lateinit var locationPermissionLauncher: ActivityResultLauncher<Array<String>>
     private var locationPermissionInProgress = false
     private lateinit var comboText: TextView
@@ -131,7 +133,9 @@ class GameFragment : Fragment() {
         campusIcon = view.findViewById<PixelSpriteView>(R.id.campusIcon).apply { sprite = Sprites.PIN }
         lifetimeText = view.findViewById(R.id.gameLifetime)
         piggyStage = view.findViewById(R.id.piggyStage)
-        locationHintText = view.findViewById(R.id.campusHint)
+        campusStatus = view.findViewById(R.id.campusStatus)
+        campusTitle = view.findViewById(R.id.campusTitle)
+        campusDetail = view.findViewById(R.id.campusDetail)
         locationButton = view.findViewById(R.id.campusButton)
         view.findViewById<View>(R.id.campusPanel).background = panelFrame(context)
         view.findViewById<View>(R.id.campusMapButton).apply {
@@ -156,16 +160,14 @@ class GameFragment : Fragment() {
             IncrementalGame.PAYDAY_MILLIS
         )
 
-        piggyBank = PiggyBankView(context).apply {
-            layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-            setOnClickListener { tapPiggy() }
-        }
-        piggyStage.addView(piggyBank)
+        piggyBank = piggyStage.piggy
+        piggyBank.setOnClickListener { tapPiggy() }
+        piggyStage.pet.setOnClickListener { petCompanion() }
         // Line the stage's horizon up with the coin pile, and put the spotlight glow behind the pig.
         piggyStage.addOnLayoutChangeListener { stage, _, _, _, _, _, _, _, _ ->
-            backdrop.horizonY = stage.top + piggyBank.floorY(stage.width, stage.height)
-            val body = piggyBank.bodyCenter()
-            backdrop.setFocus(stage.left + body.x, stage.top + body.y, stage.width * 0.52f)
+            backdrop.horizonY = stage.top + piggyStage.floorLine
+            val bodyY = piggyBank.top + piggyBank.bodyCenter().y
+            backdrop.setFocus(stage.left + stage.width / 2f, stage.top + bodyY, stage.width * 0.52f)
         }
 
         // A gold primary key from its style in fragment_home.xml; update() turns it orange during LEMBUR.
@@ -201,10 +203,21 @@ class GameFragment : Fragment() {
         if (bonus) host().sounds.play(Sfx.COMBO)
         animatePiggy()
         piggyBank.react()
+        if (comboCount % 10 == 0 && piggyStage.pet.isVisible) piggyStage.pet.jump()
         juiceTap(reward)
         if (comboCount >= 3) showCombo(requireContext())
         if (bonus) celebrateComboBonus(IncrementalGame.comboBonusReward(state, multiplier))
         viewLifecycleOwner.lifecycleScope.launch { host().tapWork(comboBonus = bonus) }
+    }
+
+    /** Touching the companion only makes it happy; it pays nothing. */
+    private fun petCompanion() {
+        val pet = piggyStage.pet
+        pet.jump()
+        pet.performHapticFeedback(Haptics.TAP)
+        host().sounds.play(Sfx.STAR, rate = 1.2f, volume = 0.5f)
+        val center = host().fx.centerOf(pet)
+        host().fx.sparkle(center.x, center.y, 8, requireContext().getColor(R.color.pink), 0.7f)
     }
 
     /** Squash onto the coin pile, stretch up, then settle with a small overshoot. */
@@ -234,7 +247,7 @@ class GameFragment : Fragment() {
 
         val slotLocal = piggyBank.slotPoint()
         val slot = fx.pointIn(piggyBank, slotLocal.x, slotLocal.y)
-        val floor = fx.pointIn(piggyStage, 0f, piggyBank.floorY(piggyStage.width, piggyStage.height)).y
+        val floor = fx.pointIn(piggyStage, 0f, piggyStage.floorLine).y
         val heat = (comboCount.coerceAtMost(40)) / 40f
         fx.coinBurst(slot.x, slot.y, 3 + (heat * 6).toInt(), floorY = floor, power = 1f + heat * 0.5f)
         fx.sparkle(slot.x, slot.y, 5, comboColor(context))
@@ -310,7 +323,7 @@ class GameFragment : Fragment() {
         popView(comboText, 1.6f, 70, 200)
         val fx = host().fx
         val center = fx.centerOf(piggyBank)
-        val floor = fx.pointIn(piggyStage, 0f, piggyBank.floorY(piggyStage.width, piggyStage.height)).y
+        val floor = fx.pointIn(piggyStage, 0f, piggyStage.floorLine).y
         val big = resources.getDimension(R.dimen.text_balance)
         fx.flash(gold, 0.35f, 400)
         fx.rays(center.x, center.y, gold, life = 1.5f)
@@ -339,7 +352,7 @@ class GameFragment : Fragment() {
         lastDripAt = now
         val fx = host().fx
         val topLeft = fx.pointIn(piggyStage, 0f, 0f)
-        val floor = fx.pointIn(piggyStage, 0f, piggyBank.floorY(piggyStage.width, piggyStage.height)).y
+        val floor = fx.pointIn(piggyStage, 0f, piggyStage.floorLine).y
         val count = when {
             ratePerSecond >= 1_000_000L -> 3
             ratePerSecond >= 10_000L -> 2
@@ -367,6 +380,8 @@ class GameFragment : Fragment() {
         rewardButton.isEnabled = ready
         piggyBank.contentDescription = getString(R.string.piggy_description, formatMoney(reward))
         piggyBank.isEnabled = ready
+        piggyStage.setCompanion(state.activePet)
+        state.activePet?.let { piggyStage.pet.contentDescription = getString(R.string.companion_description, getString(CatalogText.petName(it))) }
         lifetimeText.text = getString(R.string.lifetime_total, formatCompactMoney(state.totalEarned))
         lifetimeText.contentDescription = getString(R.string.lifetime_total_description, formatMoney(state.totalEarned))
         dripIncome(current.currentIncomePerSecond)
@@ -375,9 +390,13 @@ class GameFragment : Fragment() {
         val trackingEnabled = GamePreferences.campusBoostEnabled(context)
         locationButton.text = getString(if (trackingEnabled) R.string.campus_button_off else R.string.campus_button_on)
         locationButton.isEnabled = ready && !locationPermissionInProgress
-        locationHintText.text = campusHintText(context, current.campusLocationStatus)
+        val (statusTitle, statusDetail) = campusStatusText(context, current.campusLocationStatus)
+        campusTitle.text = statusTitle
+        campusDetail.text = statusDetail
+        campusStatus.contentDescription = campusHintText(context, current.campusLocationStatus)
         val onCampus = current.campusLocationStatus is CampusLocationCheck.OnCampus
-        locationHintText.setTextColor(context.getColor(if (onCampus) R.color.green else R.color.muted))
+        campusTitle.setTextColor(context.getColor(if (onCampus) R.color.green else R.color.ink))
+        campusDetail.setTextColor(context.getColor(if (onCampus) R.color.green else R.color.muted))
         campusIcon.dim = if (trackingEnabled) 0f else 0.6f
         // Off: a bright green key that asks to be pressed. On: a quiet key to switch it off again.
         if (campusButtonStyledOn != trackingEnabled) {
@@ -498,10 +517,12 @@ class GameFragment : Fragment() {
         val blocked = mutableListOf<android.graphics.Rect>()
         // The pig's body and head: a tap there is meant for the pig.
         val body = piggyBank.bodyCenter()
-        val bodyX = piggyStage.left + body.x.toInt()
-        val bodyY = piggyStage.top + body.y.toInt()
-        val reach = (piggyStage.width * 0.36f).toInt()
+        val bodyX = piggyStage.left + piggyBank.left + body.x.toInt()
+        val bodyY = piggyStage.top + piggyBank.top + body.y.toInt()
+        val reach = (piggyBank.width * 0.36f).toInt()
         blocked += android.graphics.Rect(bodyX - reach, bodyY - reach, bodyX + reach, piggyStage.bottom)
+        val pet = piggyStage.pet
+        if (pet.isVisible) blocked += android.graphics.Rect(pet.left, pet.top, pet.right, pet.bottom).apply { offset(piggyStage.left, piggyStage.top) }
         if (buffPanel.isVisible) blocked += buffPanel.bounds(margin)
         if (comboText.isVisible) {
             blocked += android.graphics.Rect(comboMeter.left, comboText.top, comboMeter.right, comboMeter.bottom).apply {
@@ -708,7 +729,28 @@ class GameFragment : Fragment() {
     }
 }
 
-/** The campus buff status in words, shared by the Main tab's campus panel and Peta Kampus. */
+/** The campus buff status as a short title and detail, for the narrow campus panel on the Main tab. */
+private fun campusStatusText(context: Context, status: CampusLocationCheck): Pair<String, String> = when (status) {
+    CampusLocationCheck.Off ->
+        context.getString(R.string.campus_title_off) to context.getString(R.string.campus_detail_off)
+    CampusLocationCheck.Checking ->
+        context.getString(R.string.campus_title_checking) to context.getString(R.string.campus_detail_checking)
+    is CampusLocationCheck.OnCampus ->
+        context.getString(R.string.campus_title_on) to context.getString(R.string.campus_detail_on, status.campusName)
+    is CampusLocationCheck.OutsideCampus ->
+        context.getString(R.string.campus_title_outside) to
+            context.getString(R.string.campus_detail_outside, formatDistance(context, status.distanceMeters), status.nearestCampus)
+    CampusLocationCheck.Inaccurate ->
+        context.getString(R.string.campus_title_inaccurate) to context.getString(R.string.campus_detail_inaccurate)
+    CampusLocationCheck.NoFix ->
+        context.getString(R.string.campus_title_no_fix) to context.getString(R.string.campus_detail_no_fix)
+    CampusLocationCheck.GpsDisabled ->
+        context.getString(R.string.campus_title_gps_off) to context.getString(R.string.campus_detail_gps_off)
+    CampusLocationCheck.PermissionUnavailable ->
+        context.getString(R.string.campus_title_permission) to context.getString(R.string.campus_detail_permission)
+}
+
+/** The campus buff status as a full sentence: shown on Peta Kampus, and read out for the Main tab's campus panel. */
 internal fun campusHintText(context: Context, status: CampusLocationCheck): String = when (status) {
     CampusLocationCheck.Off -> context.getString(R.string.campus_hint_off)
     CampusLocationCheck.Checking -> context.getString(R.string.campus_hint_checking)

@@ -60,4 +60,17 @@ interface GameDao {
         clearProducers()
         if (producers.isNotEmpty()) insertProducers(producers)
     }
+
+    @Query("SELECT * FROM pets")
+    suspend fun getPets(): List<PetEntity>
+
+    @Upsert
+    suspend fun savePets(pets: List<PetEntity>)
+
+    /** A gacha pull: the paid balance and the pets it gave are saved together or not at all. */
+    @Transaction
+    suspend fun saveGacha(state: IncrementalStateEntity, pets: List<PetEntity>) {
+        saveIncrementalState(state)
+        savePets(pets)
+    }
 }

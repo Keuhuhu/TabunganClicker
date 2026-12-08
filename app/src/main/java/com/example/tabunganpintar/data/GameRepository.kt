@@ -19,6 +19,9 @@ class GameRepository(private val dao: GameDao) {
     suspend fun saveIncrementalGame(state: IncrementalStateEntity, producers: List<ProducerEntity>) =
         dao.saveIncrementalGame(state, producers)
 
+    suspend fun loadPets() = dao.getPets()
+    suspend fun saveGacha(state: IncrementalStateEntity, pets: List<PetEntity>) = dao.saveGacha(state, pets)
+
     /**
      * Saved progress as a Flow: combines the two Room Flows and emits whenever either table changes.
      * Emits nothing until the first save exists.

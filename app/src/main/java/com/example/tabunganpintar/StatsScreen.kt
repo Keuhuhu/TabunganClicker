@@ -132,11 +132,11 @@ class StatsFragment : Fragment() {
             stat(R.string.stats_income_multiplier) { it.incomeMultiplier.toString() + "×" },
             stat(R.string.stats_piggy_taps) { it.state.manualClicks.toString() }
         ))
-        addSection(content, context, getString(R.string.stats_section_gambling), R.color.orange, Sprites.TAB_JUDI, snapshot, listOf(
-            stat(R.string.stats_spins) { it.state.gambleSpins.toString() },
-            stat(R.string.stats_total_bets) { formatMoney(it.state.gambleStake) },
-            stat(R.string.stats_total_prizes) { formatMoney(it.state.gamblePayout) },
-            stat(R.string.stats_gambling_net) { formatMoney(it.state.gamblePayout - it.state.gambleStake) }
+        addSection(content, context, getString(R.string.stats_section_gacha), R.color.orange, Sprites.TAB_GACHA, snapshot, listOf(
+            stat(R.string.stats_gacha_pulls) { it.state.gachaPulls.toString() },
+            stat(R.string.stats_gacha_spent) { formatMoney(it.state.gachaSpent) },
+            stat(R.string.stats_pets_owned) { "${it.state.pets.count { (_, copies) -> copies > 0 }}/${Pets.all.size}" },
+            stat(R.string.stats_humans_open) { s -> "${Pets.all.count { pet -> Pets.isHuman(s.state, pet.id) }}/${Pets.all.size}" }
         ))
         onlineSection = OnlineRecordSection(this, leaderboard).also { it.build(content) }
         addSavedDataSection(content, context)
@@ -151,7 +151,7 @@ class StatsFragment : Fragment() {
                 putExtra(ShareStatsActivity.EXTRA_TOTAL_EARNED, current.state.totalEarned)
                 putExtra(ShareStatsActivity.EXTRA_INCOME, current.passiveIncomePerSecond)
                 putExtra(ShareStatsActivity.EXTRA_TAPS, current.state.manualClicks)
-                putExtra(ShareStatsActivity.EXTRA_SPINS, current.state.gambleSpins)
+                putExtra(ShareStatsActivity.EXTRA_SPINS, current.state.gachaPulls)
                 putExtra(ShareStatsActivity.EXTRA_PLAYER_NAME, GamePreferences.onlineNickname(context))
             }
             // The second Activity rises in like the back-stack screens (off when motion is off).

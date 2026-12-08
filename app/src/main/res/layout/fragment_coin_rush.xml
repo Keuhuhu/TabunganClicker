@@ -47,7 +47,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:textColor="@color/gold"
-            android:textSize="@dimen/text_heading" />
+            android:textSize="@dimen/text_heading"
+            app:pixelFitWidth="true" />
 
         <com.example.tabunganpintar.PixelTextView
             android:id="@+id/tvRushTime"
@@ -56,7 +57,8 @@
             android:layout_weight="1"
             android:gravity="center_horizontal"
             android:textColor="@color/ink"
-            android:textSize="@dimen/text_heading" />
+            android:textSize="@dimen/text_heading"
+            app:pixelFitWidth="true" />
 
         <com.example.tabunganpintar.PixelButton
             android:id="@+id/btnRushPause"

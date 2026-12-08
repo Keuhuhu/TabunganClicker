@@ -18,7 +18,8 @@ import kotlin.math.sin
 
 /** The game's short sound effects. */
 enum class Sfx(val priority: Int) {
-    TAP(0), COMBO(2), BUY(1), UPGRADE(2), SPIN(1), REEL_STOP(1), WIN(2), JACKPOT(3), LOSE(2), MILESTONE(3)
+    TAP(0), COMBO(2), BUY(1), UPGRADE(2), REEL_STOP(1), WIN(2), LOSE(2), MILESTONE(3),
+    CRANK(1), HEARTBEAT(2), CHARGE(2), TIER_UP(2), POP(1), STAR(2), EPIC(3), LEGENDARY(3), EVOLVE(3)
 }
 
 /**
@@ -117,7 +118,7 @@ class GameSounds(context: Context) {
 /** Tiny chiptune synthesizer: notes of square, triangle or noise waves rendered to 16-bit mono PCM. */
 internal object SfxSynth {
     /** Bump when a sound changes so cached WAV files are written again. */
-    const val VERSION = 1
+    const val VERSION = 2
     private const val SAMPLE_RATE = 22_050
 
     private enum class Wave { SQUARE, PULSE, TRIANGLE, NOISE, REST }
@@ -156,23 +157,48 @@ internal object SfxSynth {
         Sfx.BUY -> listOf(tone(B5, 55, decay = 0.3f), tone(E6, 190, decay = 1.6f))
         Sfx.UPGRADE -> listOf(tone(C5, 60), tone(E5, 60), tone(G5, 60), tone(C6, 260, Wave.PULSE, decay = 1.8f))
         Sfx.COMBO -> listOf(tone(E6, 40, Wave.PULSE), tone(G6, 40, Wave.PULSE), tone(C7, 40, Wave.PULSE), tone(E7, 160, Wave.PULSE, decay = 2f))
-        // Lever clunk, then the reels' ratchet.
-        Sfx.SPIN -> buildList {
-            add(Note(0f, 0f, 45, Wave.NOISE, 0.35f, 2f))
-            repeat(6) {
-                add(tone(1200f, 12, Wave.PULSE, 0.25f, 3f))
-                add(rest(28))
-            }
-        }
         Sfx.REEL_STOP -> listOf(Note(220f, 90f, 80, Wave.TRIANGLE, 0.8f, 1.5f))
         Sfx.WIN -> listOf(tone(C6, 75), tone(E6, 75), tone(G6, 75), tone(C7, 300, decay = 1.8f))
-        Sfx.JACKPOT -> buildList {
+        // Gacha. The knob: a clunk and its ratchet.
+        Sfx.CRANK -> buildList {
+            add(Note(180f, 80f, 45, Wave.TRIANGLE, 0.8f, 1.2f))
+            repeat(4) {
+                add(tone(1200f, 12, Wave.PULSE, 0.25f, 3f))
+                add(rest(24))
+            }
+        }
+        // Lub-dub; it climbs through SoundPool's rate as the capsule gets closer to opening.
+        Sfx.HEARTBEAT -> listOf(Note(120f, 55f, 90, Wave.TRIANGLE, 0.95f, 1.1f), rest(60), Note(100f, 45f, 120, Wave.TRIANGLE, 0.8f, 1.3f))
+        // A long climb that makes you hold your breath.
+        Sfx.CHARGE -> List(18) { i -> tone(220f * 2f.pow(i / 7f), 50, Wave.PULSE, 0.12f + i * 0.014f, 0.3f) }
+        Sfx.TIER_UP -> listOf(tone(G5, 45, Wave.PULSE), tone(C6, 45, Wave.PULSE), tone(G6, 260, Wave.PULSE, decay = 1.8f))
+        Sfx.POP -> listOf(Note(0f, 0f, 30, Wave.NOISE, 0.45f, 1.5f), Note(500f, 1500f, 70, Wave.SQUARE, 0.4f, 1.4f))
+        Sfx.STAR -> listOf(tone(E6, 35, Wave.PULSE, 0.4f), tone(B5 * 2f, 170, Wave.PULSE, 0.4f, 2f))
+        Sfx.EPIC -> buildList {
             listOf(C6, E6, G6, C7, E6, G6, C7, E7).forEach { add(tone(it, 55, Wave.PULSE, decay = 0.6f)) }
             repeat(4) {
                 add(tone(C7, 45, volume = 0.4f, decay = 0.5f))
                 add(tone(E7, 45, volume = 0.4f, decay = 0.5f))
             }
             add(tone(C7, 480, decay = 2f))
+        }
+        // Boom, then a full fanfare with a bell roll at the end.
+        Sfx.LEGENDARY -> buildList {
+            add(Note(0f, 0f, 130, Wave.NOISE, 0.6f, 1.2f))
+            listOf(G5 to 110, G5 to 55, G5 to 55, C6 to 220, G5 to 110, C6 to 110, E6 to 330).forEach { (hz, ms) -> add(tone(hz, ms, decay = 0.7f)) }
+            listOf(C6, E6, G6, C7).forEach { add(tone(it, 70, Wave.PULSE, decay = 0.5f)) }
+            repeat(8) {
+                add(tone(E7, 40, Wave.PULSE, 0.4f, 0.5f))
+                add(tone(C7, 40, Wave.PULSE, 0.4f, 0.5f))
+            }
+            add(tone(C7, 700, Wave.PULSE, decay = 1.8f))
+        }
+        // Two voices climbing past each other until the human form appears.
+        Sfx.EVOLVE -> buildList {
+            for (i in 0 until 14) {
+                add(tone(C5 * 2f.pow(i / 12f), 55, Wave.TRIANGLE, 0.6f, 0.4f))
+                add(tone(G5 * 2f.pow(i / 12f), 55, Wave.PULSE, 0.3f, 0.4f))
+            }
         }
         // "Wah wah wah": three falling notes.
         Sfx.LOSE -> listOf(

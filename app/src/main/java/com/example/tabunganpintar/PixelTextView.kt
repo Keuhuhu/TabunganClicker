@@ -2,7 +2,6 @@ package com.example.tabunganpintar
 
 import android.content.Context
 import android.util.AttributeSet
-import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.res.ResourcesCompat
 
 /**
@@ -14,7 +13,7 @@ class PixelTextView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = android.R.attr.textViewStyle
-) : AppCompatTextView(context, attrs, defStyleAttr) {
+) : FitTextView(context, attrs, defStyleAttr) {
     /** Shadow color; transparent turns the shadow off. */
     var pixelShadowColor: Int = context.getColor(R.color.pixel_shadow)
         set(value) {

@@ -4,7 +4,7 @@ Dokumen ini menjelaskan struktur port Android. Status bukti kompilasi dan pemeri
 
 ## Struktur aplikasi
 
-- MainActivity menjadi host untuk empat Fragment: Main, Usaha, Statistik, dan Meja Judi. Di atasnya dapat terbuka Peta Kampus atau detail item Shop lewat back stack. Activity kedua, `ShareStatsActivity`, hanya untuk Bagikan Statistik.
+- MainActivity menjadi host untuk empat Fragment: Main, Usaha, Statistik, dan Gacha. Di atasnya dapat terbuka Peta Kampus atau detail item Shop lewat back stack. Activity kedua, `ShareStatsActivity`, hanya untuk Bagikan Statistik.
 - UI menggunakan Kotlin dan Android Views/XML dengan komponen pixel buatan sendiri. Material Components dipakai untuk tema dasar dan `BottomNavigationView` (navigasi empat tab), yang digambar ulang bergaya arcade.
 - Layar Main menampilkan saldo, laju pendapatan, celengan yang bisa diketuk, dan kontrol buff kampus.
 - Shop memakai RecyclerView vertikal sebagai pemilik area gulirnya sendiri. ListAdapter dan DiffUtil memperbarui saldo, harga, status mampu beli, dan jumlah usaha.
@@ -12,13 +12,13 @@ Dokumen ini menjelaskan struktur port Android. Status bukti kompilasi dan pemeri
 - SharedPreferences (`GamePreferences.kt`) menyimpan sakelar animasi dan suara (keduanya aktif secara default), notifikasi pengumuman (nonaktif secara default), bahasa (`id` bawaan atau `en`), serta opt-in pemantauan buff kampus (nonaktif secara default).
 - `TabunganPintarApp` (kelas `Application`) menerapkan bahasa tersimpan saat aplikasi mulai. `MainActivity.onCreate` memanggil `GamePreferences.syncLanguage`: bila belum ada bahasa per-aplikasi (mulai pertama di Android 13+), bahasa tersimpan diterapkan; bila sudah ada, termasuk yang dipilih dari pengaturan Android, pilihan itu disalin ke SharedPreferences.
 - Semua teks UI berasal dari string resource: `res/values/strings.xml` (Indonesia) dan `res/values-en/strings.xml` (English), dengan kunci yang sama (325 entri per 5 Des, termasuk `string-array` dan `plurals`). `AppCompatDelegate.setApplicationLocales` mengganti bahasa dan membuat ulang Activity. `MainActivity` menyimpan tab aktif di `onSaveInstanceState` lalu kembali ke tab itu setelah dibuat ulang. Toast pendapatan offline hanya tampil pada mulai baru atau jeda minimal 60 detik, sehingga ganti bahasa tidak memunculkannya.
-- `CatalogText.kt` memetakan ID usaha/upgrade dan `GambleOutcome` ke string resource. `IncrementalGame` tidak bergantung pada teks; hasil judi kini memakai enum `GambleOutcome` (OPENING_BONUS, LOSS, WIN, JACKPOT) dan flag `insured`, dengan pembayaran yang sama seperti sebelumnya.
+- `CatalogText.kt` memetakan ID usaha/upgrade serta pet dan kelangkaannya ke string resource. `IncrementalGame` dan `Pets` tidak bergantung pada teks.
 - `MoneyText` di `MoneyFormat.kt` membaca singkatan nominal dan tanda desimal dari resource (Indonesia K/Jt/M/T dengan koma, English K/M/B/T dengan titik). Nilai penuh selalu memakai format Rupiah `Rp1.234.567`.
 - `GameSounds.kt` memegang efek suara SoundPool (lihat bagian Suara).
 - Paket `online/` berisi Rekor Online tanpa UI: `OnlineServices` (klien Supabase dan Retrofit), `LeaderboardApi`, `OnlineLeaderboard` (repository), `LeaderboardViewModel` (status papan), `OnlineAccount`, dan `OnlineResult`. UI-nya ada di `OnlineRecordSection.kt`, `LeaderboardAdapter.kt`, dan `AccountDialogs.kt` (lihat bagian Rekor Online).
 - Stats membuka `ShareStatsActivity` dengan Intent eksplisit dan extras statistik; layar itu yang membuat Intent ACTION_SEND bertipe text/plain lalu membuka chooser sistem (lihat bagian Bagikan Statistik). Teks hanya mencakup statistik game, nominal virtual, dan nama opsional; tidak memuat akun, email, atau koordinat.
 - `GameMessagingService` dan `GameNotifications` menangani notifikasi pengumuman FCM opsional (lihat bagian Notifikasi FCM).
-- IncrementalGame menjadi engine domain untuk klik, pendapatan, harga, upgrade, judi, dan penerapan pengali pendapatan.
+- IncrementalGame menjadi engine domain untuk klik, pendapatan, harga, upgrade, dan penerapan pengali pendapatan.
 - CampusLocation.kt memeriksa kualitas fix GPS dan area kampus. CampusLocationMonitor hidup hanya selama Activity foreground dan pemantauan opt-in.
 - CampusMapScreen.kt (`CampusMapFragment`) menampilkan Peta Kampus dengan Google Maps SDK. Fragment ini dibuka di atas tab Main lewat back stack (lihat bagian Peta Kampus).
 - GameRepository dan GameDatabase menghubungkan model ke Room.
@@ -35,10 +35,11 @@ Dokumen ini menjelaskan struktur port Android. Status bukti kompilasi dan pemeri
   - `PixelButton` (pengganti MaterialButton) punya tiga gaya: `setPrimary` (muka berwarna aksen, label gelap berukir), `setAccent` (muka gelap, tepi dan label aksen), dan `setGhost` (datar). Labelnya ikut turun bersama muka tuts dan berbayangan satu pixel font.
     - Jenis tuts juga dapat dipilih dari XML (Praktek 2): atribut `app:pixelKey` (`accent`/`primary`/`ghost`), `app:pixelAccent`, dan `app:pixelLabel` dari `res/values/attrs.xml`, dibaca dengan `withStyledAttributes` di konstruktor.
     - Biasanya atribut itu datang dari style di `res/values/styles.xml`: `Widget.TabunganPintar.PixelButton` (dasar), `.Primary`, `.Ghost`, serta `RushPanelButton.Primary`/`.Ghost`. Tag layout dapat menimpa nilai style, misalnya `app:pixelAccent="@color/cyan"`.
-    - Tombol bertampilan tetap memakai style ini: KEMBALI Peta Kampus, KEMBALI/BAGIKAN Bagikan Statistik, tombol Kejar Koin, dan plat ketuk Main. Tombol yang berubah mengikuti game (tab Shop, plat ketuk saat LEMBUR, tombol kampus, pilihan judi) diatur di kode.
+    - Tombol bertampilan tetap memakai style ini: KEMBALI Peta Kampus, KEMBALI/BAGIKAN Bagikan Statistik, tombol Kejar Koin, dan plat ketuk Main. Tombol yang berubah mengikuti game (tab Shop, plat ketuk saat LEMBUR, tombol kampus) diatur di kode.
     - `styles.xml` menampung style untuk satu View; `themes.xml` hanya berisi tema, overlay dialog, dan style yang dipakai overlay itu.
   - `PixelFrameDrawable` juga dapat menggambar bilah tabungan bersegmen di tepi bawah (`progress`) dan kilau yang melintas (`playGlint`).
   - Helper `makeText`, `makePixelText`, `makePanel`, `makeButton`, `addTitle` (dengan sprite dan garis emas ber-dither), `staggerIn`, `host()`, `collectSnapshot`, `motionEnabled`, dan `popView`.
+- **`FitTextView.kt`**: kelas dasar `PixelTextView` dan `PixelButton`. Dengan `app:pixelFitWidth="true"` (atau `fitWidth` di kode), baris yang terlalu lebar dikecilkan sampai minimal 11dp, bukan dipotong. Dipakai untuk plat KETUK, combo, baris HUD Kejar Koin, dan tombol hasil gacha.
 - **`PixelWidgets.kt`**: `PixelSpriteView`, `PixelRuleView`, `CoinSpinView` (koin HUD), `PixelMeterView` (meter combo), `PixelSwitchRow` (sakelar pixel dengan semantik Switch untuk pembaca layar), `PixelPatternDrawable` (pola latar halaman), `HudDrawable`, `TabBarDrawable` (tuts emas yang bergeser), `PressableRow` (kartu toko yang isinya ikut turun), dan `hop`.
 - **`PixelControls.kt`** memberi komponen bawaan Android gaya arcade. Kelas widgetnya tetap milik platform; yang berubah hanya latar, font, dan warna:
   - `pixelDialogBuilder(context)`: `MaterialAlertDialogBuilder` dengan overlay `ThemeOverlay.TabunganPintar.Dialog` dan latar `PixelFrameDrawable` bertepi emas. Overlay itu memberi:
@@ -60,15 +61,15 @@ Dokumen ini menjelaskan struktur port Android. Status bukti kompilasi dan pemeri
   - `setUpBottomNavigation()` mematikan indikator aktif Material dan pewarnaan ikon (`itemIconTintList = null`), lalu memasang latar `TabBarDrawable`. Ikon tiap item berupa `StateListDrawable` berisi dua `PixelSpriteDrawable` (penuh saat `state_checked`, redup 0,6 saat tidak). Label memakai `TextAppearance.TabunganPintar.Tab`, warna `res/color/nav_item_text.xml`, dan typeface Silkscreen di view label Material.
   - Listener inset bawaan BottomNavigationView diganti dengan listener kosong karena `#main` sudah memberi padding bilah sistem.
   - Tuts emas menutupi satu item penuh. `fitTabsInKey()` mengatur `itemPaddingTop` (bingkai atas tuts + 4dp) dan `itemPaddingBottom` (bingkai bawah + sisi tuts + 3dp). Tinggi minimum bilah = kedua padding + ikon + 3dp + tinggi baris label sebenarnya, sehingga ikon dan label selalu berada di muka tuts, juga dengan ukuran font sistem yang besar.
-  - `setOnItemSelectedListener` memanggil `showGame/showShop/showStats/showGambling`. `setOnItemReselectedListener` menutup peta/detail bila back stack berisi. `showFragment` menandai item lewat `menu.findItem(id).isChecked`, sehingga pemanggilan dari kode (pemulihan tab, tautan auth, notifikasi) tidak memicu listener.
+  - `setOnItemSelectedListener` memanggil `showGame/showShop/showStats/showGacha`. `setOnItemReselectedListener` menutup peta/detail bila back stack berisi. `showFragment` menandai item lewat `menu.findItem(id).isChecked`, sehingga pemanggilan dari kode (pemulihan tab, tautan auth, notifikasi) tidak memicu listener.
   - `placeTabKey` menghitung posisi item view (`findViewById(itemId)` + `offsetDescendantRectToMyCoords`) lalu menggeser tuts emas `TabBarDrawable.moveTo`. Ikon item terpilih melompat (`hop`).
 - **Lapisan efek.** `FxLayer` adalah View penuh di atas kolom konten (`activity_main.xml`). Ia tidak menerima sentuhan dan disembunyikan dari pembaca layar. Efeknya: koin pixel berputar dan memantul, kilau, konfeti, teks pop, gelombang kejut persegi, kilatan layar, dan getar layar (menggeser kolom `R.id.main`).
   - Satu loop Choreographer berjalan hanya selama ada efek aktif.
   - Partikel didaur ulang dari pool dan dibatasi 260; teks dan gelombang tetap ditampilkan walau batas tercapai.
   - Setiap efek tidak melakukan apa pun bila `motionEnabled` salah.
-- **HUD.** MainActivity menggulirkan saldo dengan ValueAnimator. Kenaikan di atas dua kali pemasukan per detik membuat koin HUD (`CoinSpinView`) berputar cepat; penurunan mewarnai saldo oranye sesaat. Badge 2× melompat saat muncul.
+- **HUD.** Saldo, laju, dan badge 2X sejajar dalam `HudBarLayout`. Bila baris penuh, teks saldo dan laju mengecil bersama dengan perbandingan yang sama sampai muat, lalu kembali normal bila ada ruang. MainActivity menggulirkan saldo dengan ValueAnimator. Kenaikan di atas dua kali pemasukan per detik membuat koin HUD (`CoinSpinView`) berputar cepat; penurunan mewarnai saldo oranye sesaat. Badge 2× melompat saat muncul.
   - Kenaikan ke pangkat sepuluh baru mulai Rp1Jt dirayakan sekali per sesi. Snapshot pertama hanya menjadi patokan, jadi membuka aplikasi tidak memicu perayaan.
-  - `holdHud`/`releaseHud` menahan HUD selama gulungan slot berputar agar hasil taruhan tidak terlihat lebih awal.
+  - `holdHud`/`releaseHud` menahan HUD selama tarikan gacha agar hasilnya tidak terlihat lebih awal.
 - **Main.**
   - `ArcadeBackdropView` menggambar langit empat pita ber-dither, bintang (sebagian bintang empat sudut), bulan berkawah dengan halo, dua awan yang melayang, sorotan di belakang celengan (`setFocus`), siluet kota jauh dan dekat dengan jendela serta lampu antena, dan lantai ubin. Lapisan diam (langit, bulan, sorotan, kota jauh, lantai) digambar sekali ke bitmap dan dipakai ulang; hanya bintang, awan, jendela, antena, dan bintang jatuh yang digambar ulang sekitar 5 kali per detik (setiap frame saat bintang jatuh melintas).
   - `PiggyBankView` menggambar sprite berlapis: tumpukan koin, kaki, badan yang bernapas 1 sel, mata (terbuka/kedip/senang lewat `react()`), koin berputar di atas celah, dan kilau. `floorY()` menyelaraskan cakrawala, `slotPoint()` memberi titik asal koin ketukan, dan `bodyCenter()` memberi pusat sorotan.
@@ -83,17 +84,17 @@ Dokumen ini menjelaskan struktur port Android. Status bukti kompilasi dan pemeri
   - Saat baris menjadi terjangkau, kilau melintas.
   - Jumlah yang bertambah melompat.
   - Pembelian memancarkan koin dari ikon. Titik asalnya dibaca sebelum pembelian disimpan, karena upgrade yang dimiliki langsung pindah ke bawah. Setiap usaha ke-10 dan setiap upgrade menambah konfeti dan getar layar.
-- **Judi.** `SlotMachineView` menggambar papan nama "JACKPOT 777" dengan lampu berjalan, kabinet marun bertepi emas dengan lampu kejar, tiga gulungan dengan bayangan drum ber-dither dan pantulan kaca, serta tuas di kanan yang ditarik setiap putaran. Gulungan yang masih berputar cepat digambar dengan blur gerak; saat menang, sel garis bayar dan papan nama berkedip.
-  - Hasil sudah diputuskan oleh `IncrementalGame.gamble` sebelum gulungan berputar; gulungan hanya menampilkan hasil itu: 777 = jackpot, tiga simbol sama = menang, selain itu kalah.
-  - Simbol kalah dipilih acak tanpa near-miss yang direkayasa.
-  - Taruhan baru saat gulungan berputar mengganti putaran yang sedang berjalan.
-  - Dengan gerak mati, simbol akhir langsung tampil.
+- **Gacha.** `GachaMachineView` menggambar mesin pada bitmap 128×108 yang diperbesar tanpa penghalusan; kapsul di kubah disimulasikan dan engkol berputar tiga hentakan. `GachaRevealView` ditambahkan di atas seluruh aplikasi, di bawah `FxLayer`, dan memainkan jadwal cue untuk tarikan 1×, 10×, dan wujud manusia.
+  - Hasil sudah dibayar, diundi, dan disimpan oleh `MainActivity.pullGacha` sebelum animasi; animasi hanya menampilkannya.
+  - Warna kapsul naik per detak sampai kelangkaan sebenarnya dan tidak pernah melebihinya, sehingga tidak ada near-miss palsu.
+  - Ketukan atau tombol Kembali melewati bagian yang sedang berjalan. Tombol TARIK LAGI baru menerima sentuhan setelah 450 ms.
+  - Dengan gerak mati, hasil akhir langsung tampil.
 - **Rekor.** Setiap bagian punya pita judul berwarna dengan sprite dan panel bertepi warna yang sama; baris berselang-seling. Bagian-bagian naik masuk bergiliran saat layar dibuka. Bagian DATA TERSIMPAN diisi dari Room Flow (lihat Room). PENGATURAN berisi:
   - sakelar Animasi game, Suara game, dan Notifikasi pengumuman (lihat Notifikasi FCM);
   - RadioGroup bahasa (`view_language_choice.xml`). Tombol yang tercentang mengikuti bahasa yang sedang tampil; `check()` dipanggil sebelum listener dipasang, sehingga membuka layar tidak memicu ganti bahasa.
   - Saat layar dibuat, digit setiap statistik berkedip lalu berhenti dari kiri ke kanan selama 650 ms (`rollInNumbers`). Selama itu snapshot ditahan, lalu baris kembali mengikuti game. Langkah ini dilewati bila gerak mati.
   - Papan Rekor Online yang kosong menampilkan sprite mahkota di samping "Belum ada rekor".
-- **Format uang.** `MoneyFormat.kt`: `formatCompactMoney` (K/Jt/M/T, koma desimal) untuk HUD, Main, Shop, dan tombol taruhan; `formatMoney` (nilai penuh) untuk Rekor, hasil judi, teks share, toast offline, dan contentDescription.
+- **Format uang.** `MoneyFormat.kt`: `formatCompactMoney` (K/Jt/M/T, koma desimal) untuk HUD, Main, Shop, dan tombol gacha; `formatMoney` (nilai penuh) untuk Rekor, teks share, toast offline, dan contentDescription.
 - **Gerak.** `motionEnabled(context)` bernilai benar hanya jika preferensi animasi aktif dan skala durasi animator sistem tidak 0. Semua animasi dan efek memeriksanya.
   - Perpindahan tab bergeser dari arah tab tujuan (`res/anim/tab_*`).
   - Layar back stack (Peta Kampus, Kejar Koin, detail Shop, Pencapaian) naik masuk sementara tab di bawahnya sedikit mengecil, lalu turun saat Back (`res/anim/screen_*` di `push`).
@@ -109,23 +110,23 @@ Dokumen ini menjelaskan struktur port Android. Status bukti kompilasi dan pemeri
 - **Warna.** Tema dasar `Theme.Material3.DayNight.NoActionBar`. Semua nama warna bertema ada di `values/colors.xml` (siang) dan `values-night/colors.xml` (malam, nilai lama). Ikon status bar dan navigation bar memakai `@bool/light_system_bars`.
 - **Dua peran aksen.** Di siang, aksen dibuat gelap-jenuh dan `key_ink` menjadi putih, sehingga satu nilai aksen terbaca sebagai teks di panel krem sekaligus sebagai muka tuts berlabel putih. `PixelPalette.engrave` memilih bayangan label tuts lebih terang (label gelap) atau lebih gelap (label terang). `fx_outline` adalah garis teks efek dengan nada berlawanan (gelap di malam, krem di siang), dan `bright_text` untuk kilat saldo dan bonus combo (putih di malam, hitam di siang).
 - **Panggung Main.** `ArcadeBackdropView` membaca warna `sky_*` dan `stage_*`. Di siang, cakram bulan menjadi matahari kuning, awan putih, gedung biru keabuan, dan lantai batu pasir. Bintang dan bintang jatuh hanya digambar bila `@bool/stage_stars` bernilai true (malam).
-- **Benda seni tetap.** Kabinet dan mesin slot, papan bayar di kabinet, celengan, dan sprite memakai `PixelPalette` dan konstanta `PixelPalette.ART_*`, sehingga tampil sama di kedua tema. Layar hasil di dalam kabinet tetap mengikuti tema.
+- **Benda seni tetap.** Kabinet dan mesin gacha, animasi pembukaannya, celengan, dan sprite memakai `PixelPalette` dan konstanta `PixelPalette.ART_*`, sehingga tampil sama di kedua tema. Layar hasil di dalam kabinet tetap mengikuti tema.
 
 ## Loop dan aliran data
 
-State aktif memuat saldo, pemasukan/pengeluaran kumulatif, jumlah klik, statistik judi, peningkatan, dan waktu checkpoint. Jumlah produsen disimpan terpisah berdasarkan ID katalog. Pendapatan produsen berjalan saat aplikasi foreground; pendapatan offline saat aplikasi kembali dibatasi delapan jam (sepuluh jam setelah Mesin Waktu DIY) dan menggunakan pengali GPS 1×.
+State aktif memuat saldo, pemasukan/pengeluaran kumulatif, jumlah klik, statistik gacha, peningkatan, dan waktu checkpoint. Jumlah produsen disimpan terpisah berdasarkan ID katalog. Pendapatan produsen berjalan saat aplikasi foreground; pendapatan offline saat aplikasi kembali dibatasi delapan jam (sepuluh jam setelah Mesin Waktu DIY) dan menggunakan pengali GPS 1×.
 
 Buff koin emas (LEMBUR, GAJIAN) adalah pengali terpisah dari pengali kampus dan hanya dipakai untuk ketukan celengan serta pemasukan pasif foreground (lihat Koin bonus dan buff).
 
-Katalog memuat 15 usaha dan 10 upgrade. Harga dasar usaha ditetapkan 20% lebih rendah dari rancangan awal untuk membuat awal permainan lebih ringan; saldo baru Rp500.000 dapat membeli dua usaha Uang Jajan masing-masing Rp200.000. Harga produsen berikutnya dihitung sebagai ceil(hargaDasar × 1,10^jumlahDimiliki), dengan diskon 15% bila Kartu Diskon Grosir dimiliki. Save lama memakai ID empat usaha pertama yang sama sehingga jumlah kepemilikan tetap terbaca; harga berikutnya mengikuti angka baru tanpa migrasi jumlah usaha. IncrementalGame menghitung klik, accrual produsen, taruhan, dan pembayaran judi. MainActivity meneruskan pengali 2 jika CampusLocationCheck.OnCampus aktif; di semua status lain pengali adalah 1. Saat status lokasi berubah, MainActivity terlebih dahulu mengakru pemasukan yang berlalu dengan pengali sebelumnya, lalu menerapkan status baru. Dengan demikian, waktu sebelum dan sesudah masuk/keluar geofence memakai multiplier yang sesuai. Semua nominal dihitung sebagai Long Rupiah.
+Katalog memuat 15 usaha dan 10 upgrade. Harga dasar usaha ditetapkan 20% lebih rendah dari rancangan awal untuk membuat awal permainan lebih ringan; saldo baru Rp500.000 dapat membeli dua usaha Uang Jajan masing-masing Rp200.000. Harga produsen berikutnya dihitung sebagai ceil(hargaDasar × 1,10^jumlahDimiliki), dengan diskon 15% bila Kartu Diskon Grosir dimiliki. Save lama memakai ID empat usaha pertama yang sama sehingga jumlah kepemilikan tetap terbaca; harga berikutnya mengikuti angka baru tanpa migrasi jumlah usaha. IncrementalGame menghitung klik, dan accrual produsen; `Pets` menghitung gacha. MainActivity meneruskan pengali 2 jika CampusLocationCheck.OnCampus aktif; di semua status lain pengali adalah 1. Saat status lokasi berubah, MainActivity terlebih dahulu mengakru pemasukan yang berlalu dengan pengali sebelumnya, lalu menerapkan status baru. Dengan demikian, waktu sebelum dan sesudah masuk/keluar geofence memakai multiplier yang sesuai. Semua nominal dihitung sebagai Long Rupiah.
 
 ## Suara
 
 - `GameSounds` membuat satu `SoundPool` (maksimal 6 stream) dengan `AudioAttributes` USAGE_GAME / CONTENT_TYPE_SONIFICATION. Volume mengikuti volume media; `MainActivity` mengarahkan tombol volume ke `STREAM_MUSIC`.
-- Tidak ada berkas audio. `SfxSynth` menyintesis sepuluh efek (TAP, COMBO, BUY, UPGRADE, SPIN, REEL_STOP, WIN, JACKPOT, LOSE, MILESTONE) dari gelombang kotak, pulsa, segitiga, dan noise LFSR, lalu menulisnya sebagai WAV 16-bit mono 22,05 kHz di `cacheDir/sfx` dengan nama berversi. Sintesis berjalan di `Dispatchers.IO`; `SoundPool.load` dipanggil di main thread, dan efek baru diputar setelah `OnLoadCompleteListener` melapor berhasil. Berkas cache dipakai ulang pada pembukaan berikutnya.
+- Tidak ada berkas audio. `SfxSynth` menyintesis 17 efek (TAP, COMBO, BUY, UPGRADE, REEL_STOP, WIN, LOSE, MILESTONE, dan sembilan efek gacha: CRANK, HEARTBEAT, CHARGE, TIER_UP, POP, STAR, EPIC, LEGENDARY, EVOLVE) dari gelombang kotak, pulsa, segitiga, dan noise LFSR, lalu menulisnya sebagai WAV 16-bit mono 22,05 kHz di `cacheDir/sfx` dengan nama berversi. Sintesis berjalan di `Dispatchers.IO`; `SoundPool.load` dipanggil di main thread, dan efek baru diputar setelah `OnLoadCompleteListener` melapor berhasil. Berkas cache dipakai ulang pada pembukaan berikutnya.
 - Siklus hidup: dibuat di `onCreate`, `autoPause` di `onStop`, `autoResume` di `onStart`, `release` di `onDestroy`. Setelah dilepas, `play` diabaikan.
 - Ketukan cepat: ketukan berjarak kurang dari 45 ms dilewati, dan ketukan baru menghentikan stream ketukan sebelumnya, sehingga paling banyak satu bunyi ketukan yang berbunyi. Nada ketukan naik bersama combo lewat parameter rate SoundPool (1,0–1,5).
-- Pemicu: ketukan celengan dan bonus combo (Main), beli usaha dan upgrade (Usaha), tarik tuas, setiap gulungan berhenti, menang/jackpot/kalah (Judi), serta tonggak saldo (HUD). Suara tidak bergantung pada sakelar animasi dan tidak mengubah hadiah atau peluang.
+- Pemicu: ketukan celengan dan bonus combo (Main), beli usaha dan upgrade (Usaha), engkol, detak, kenaikan warna, dan pembukaan kapsul (Gacha), serta tonggak saldo (HUD). Suara tidak bergantung pada sakelar animasi dan tidak mengubah hadiah atau peluang.
 
 ## Buff kampus berdasarkan lokasi
 
@@ -133,8 +134,8 @@ Katalog memuat 15 usaha dan 10 upgrade. Harga dasar usaha ditetapkan 20% lebih r
 2. Bila pemain setuju dan GPS menyala, `CampusLocationMonitor` meminta pembaruan dari `FusedLocationProviderClient` (Google Play services) dengan `LocationRequest` PRIORITY_HIGH_ACCURACY dan interval 10 detik; `LocationCallback` menerima fix. Tidak ada syarat jarak minimal: fix hanya segar selama 30 detik, jadi pemain yang diam pun harus terus menerima pembaruan. Bila Google Play services tidak tersedia atau gagal memulai pembaruan, monitor memakai `LocationManager` GPS_PROVIDER dengan interval yang sama dan tanpa syarat jarak. Fused dapat memberi fix dari GPS, Wi-Fi, atau seluler; semuanya melewati pemeriksaan yang sama. Saat pemantauan dimulai, `lastLocation` (Fused) atau `getLastKnownLocation` (LocationManager) langsung diperiksa, tetapi hanya dipakai bila masih segar menurut aturan 30 detik, karena lokasi terakhir bisa sudah lama. Pemantauan berhenti pada Activity.onStop; pilihan opt-in tetap tersimpan dan monitoring lanjut saat aplikasi kembali foreground.
 3. Fix yang lebih tua dari 30 detik, tanpa akurasi, atau akurasi di atas 100 meter tidak memenuhi syarat. Tidak ada fix segar selama 30 detik, izin tidak tersedia, GPS mati, atau lokasi di luar batas membuat multiplier 1×.
 4. Fix valid di dalam kotak area Indralaya atau Bukit Besar membuat multiplier aktif 2×. UI menampilkan area yang terdeteksi dan status buff. Fix valid di luar semua kotak menghasilkan `OutsideCampus(nearestCampus, distanceMeters)`: `CampusArea.distanceFrom()` memakai `Location.distanceTo` ke titik terdekat kotak (bukan pusatnya, karena kotak Indralaya ±3 km), lalu jaraknya dibulatkan ke atas per 100 m agar status (dan penyimpanan di `onCampusLocationStatusChanged`) tidak berubah pada setiap goyangan GPS. Panel kampus dan Peta Kampus menampilkannya lewat `campusHintText`/`formatDistance` ("800 m" atau "3,2 km" sesuai bahasa).
-5. Pengali berlaku pada klik celengan, pemasukan pasif produsen yang berjalan saat aplikasi foreground, dan pembayaran kotor judi. Nilai taruhan, pembayaran nol/kekalahan, serta pemasukan offline tidak digandakan. Jika pemantauan dimatikan atau app ke background, multiplier kembali 1×.
-6. Pengali tidak memberi bonus saldo terpisah dan tidak memiliki cooldown. totalEarned serta statistik hadiah judi mencatat nilai setelah pengali.
+5. Pengali berlaku pada klik celengan dan pemasukan pasif produsen yang berjalan saat aplikasi foreground. Harga dan pengembalian gacha serta pemasukan offline tidak digandakan. Jika pemantauan dimatikan atau app ke background, multiplier kembali 1×.
+6. Pengali tidak memberi bonus saldo terpisah dan tidak memiliki cooldown. totalEarned mencatat nilai setelah pengali.
 
 Koordinat dan jarak hanya diproses lokal di memori; tidak ditulis ke database, log, atau jaringan. Pemeriksaan buff tidak memakai izin background location, backend, atau API key; Fused Location Provider tidak memerlukan API key. Geofence lokal bukan perlindungan anti-cheat.
 
@@ -153,7 +154,7 @@ Materi Praktek 11 (Google Maps + GPS), dibangun di atas buff kampus.
    - `onMapReady` menggambar satu `Polygon` dan satu marker per `UnsriCampusGeofence.areas`, sama dengan kotak yang dipakai `check()`. Kamera diatur ke `LatLngBounds` kedua kampus setelah wadah peta selesai layout (`doOnLayout`). Padding dibatasi seperempat sisi terpendek karena `newLatLngBounds` gagal bila padding melebihi ukuran peta.
    - Tombol kampus memindahkan kamera ke kotak masing-masing (`animateCamera`, atau `moveCamera` bila motion mati) dan membuka info window marker.
    - Tanpa kunci, peta tidak dibuat, tombol kampus nonaktif, dan layar menampilkan `campus_map_not_configured`.
-4. **Status.** `collectSnapshot` memberi snapshot setiap detik. Teks status memakai `campusHintText()` yang sama dengan layar Main. Kotak dan marker berwarna emas (`HUE_YELLOW`) dan berubah hijau (`HUE_GREEN`, snippet "Buff 2× aktif di sini") di kampus pada `OnCampus`. Peta hanya diubah bila status, kampus aktif, atau titik posisi berubah.
+4. **Status.** `collectSnapshot` memberi snapshot setiap detik. Teks status memakai kalimat lengkap `campusHintText()`; panel kampus di Main menampilkan versi dua baris (`campusStatusText()`) dan memakai kalimat lengkap itu untuk pembaca layar. Kotak dan marker berwarna emas (`HUE_YELLOW`) dan berubah hijau (`HUE_GREEN`, snippet "Buff 2× aktif di sini") di kampus pada `OnCampus`. Peta hanya diubah bila status, kampus aktif, atau titik posisi berubah.
 5. **Privasi.**
    - Titik posisi memakai lapisan My Location dari Maps SDK. Lapisan ini hanya aktif bila buff kampus dinyalakan (opt-in yang sama) dan izin FINE atau COARSE ada; `SecurityException` ditangkap. Peta tidak pernah meminta izin, dan bila titik tidak tampil, petunjuk mengarahkan ke AKTIFKAN 2×.
    - Aplikasi tidak membaca, menampilkan, menyimpan, atau mengirim koordinat untuk peta. Tile peta diunduh Maps SDK dari Google untuk area yang tampil, termasuk sekitar posisi pemain bila tombol lokasi peta ditekan.
@@ -206,7 +207,7 @@ Materi Teori 11, bersifat opsional.
 3. **Menerima.**
    - `GameMessagingService.onMessageReceived` mengabaikan pesan bila sakelar mati. Judul diambil dari data `judul` atau `notification.title`; isi dari data `isi` atau `notification.body`.
    - `GameNotifications.show` membuat `NotificationCompat` di channel `pengumuman` (dibuat di `TabunganPintarApp`) dengan ikon `ic_notifikasi`. Sebelumnya izin dan `areNotificationsEnabled` diperiksa.
-   - `PendingIntent` (`FLAG_IMMUTABLE`) membawa Intent eksplisit ke `MainActivity` dengan extra `tab`. `MainActivity` membacanya di `onCreate` (setelah game dimuat) atau `onNewIntent` (`singleTask`), lalu membuka tab `main`/`shop`/`rekor`/`judi`.
+   - `PendingIntent` (`FLAG_IMMUTABLE`) membawa Intent eksplisit ke `MainActivity` dengan extra `tab`. `MainActivity` membacanya di `onCreate` (setelah game dimuat) atau `onNewIntent` (`singleTask`), lalu membuka tab `main`/`shop`/`rekor`/`gacha` (`judi` tetap diterima).
    - Notification message yang tiba saat aplikasi di background ditampilkan oleh SDK sendiri memakai meta-data ikon, warna, dan channel bawaan; data `tab` tetap terbawa sebagai extra Intent peluncur.
 4. **Privasi.**
    - `onNewToken` hanya mencatat bahwa token baru diterima (debug), tanpa nilainya.
@@ -232,16 +233,16 @@ Atas permintaan pengguna (6 Des 2026), tombol KEJAR KOIN di Main diganti dengan 
    - Koin ditambahkan ke `bonusCoinLayer`, FrameLayout penuh di atas `piggyStage` dan di atas pelat KETUK. Lapisan itu sendiri tidak menerima sentuhan.
    - Posisi acak (8 percobaan) menghindari badan dan kepala celengan, chip buff, label combo yang sedang tampil, dan koin lain.
 2. **Jenis** (`BonusCoinKind`, digambar oleh `BonusCoinView`: sprite `COIN0`–`COIN3` berputar dan memantul; diam bila gerak mati). Setiap koin memiliki garis luar gelap satu sel dan bayangan keras berwarna seni tetap, sehingga terlihat jelas di atas tumpukan koin emas celengan dan di kedua tema.
-   - **Biasa** (44dp, perak): membayar `bonusCoinReward` (2× nilai ketukan, termasuk buff kampus) lewat `MainActivity.collectBonusCoin()`.
+   - **Biasa** (44dp, perak): membayar `bonusCoinReward` (5× nilai ketukan, termasuk buff kampus) lewat `MainActivity.collectBonusCoin()`.
    - **Emas** (60dp, kira-kira 1 dari 5): koin lebih terang dengan halo emas ber-dither yang berdenyut dan kilau mengorbit. `MainActivity.collectGoldenCoin()` mengundi rata satu dari tiga buff (`GoldenBuff`):
-     - **LEMBUR**: nilai ketukan celengan ×5 selama 15 detik, termasuk bonus combo;
-     - **GAJIAN**: pemasukan otomatis ×3 selama 30 detik;
-     - **REZEKI NOMPLOK**: langsung `windfallReward`, yaitu 60 detik pemasukan otomatis atau minimal 20× nilai ketukan (buff kampus ikut).
+     - **LEMBUR**: nilai ketukan celengan ×10 selama 15 detik, termasuk bonus combo;
+     - **GAJIAN**: pemasukan otomatis ×6 selama 30 detik;
+     - **REZEKI NOMPLOK**: langsung `windfallReward`, yaitu 150 detik pemasukan otomatis atau minimal 50× nilai ketukan (buff kampus ikut).
    - **Hujan Koin** (60dp, cyan): membuka Kejar Koin (`showCoinRush()`). Syarat muncul: peluang 1/20, sudah ≥30 detik sejak Activity dibuat, ≥2 menit sejak Hujan Koin terakhir, dan `canOpenCoinRush()` benar. Waktu sesi dan waktu Hujan Koin terakhir disimpan di `MainActivity`, karena fragment Main dibuat ulang setiap kembali dari back stack.
-3. **Pengali.** `incomeMultiplier` tetap hanya pengali kampus. Karena itu judi, Kejar Koin, Shop, Statistik, Bagikan Statistik, dan pencapaian buff kampus tidak ikut naik. `MainActivity` menyimpan `tapBoostUntil`/`passiveBoostUntil` dan menurunkan dua pengali:
+3. **Pengali.** `incomeMultiplier` tetap hanya pengali kampus. Karena itu gacha, Kejar Koin, Shop, Statistik, Bagikan Statistik, dan pencapaian buff kampus tidak ikut naik. `MainActivity` menyimpan `tapBoostUntil`/`passiveBoostUntil` dan menurunkan dua pengali:
    - `tapMultiplier` (kampus × LEMBUR) untuk `tapWork` → `IncrementalGame.click`, label pelat KETUK, dan angka "+Rp";
    - `passiveMultiplier` (kampus × GAJIAN) untuk `tick`, `accrueBeforeAction`, akrual saat status kampus berubah, dan laju HUD (`GameSnapshot.currentIncomePerSecond`; `passiveIncomePerSecond` di snapshot tetap tanpa buff).
-4. **Batas waktu.** `expireBoosts(now)` dipanggil sebelum setiap akrual. GAJIAN yang baru habis dibayar dulu sampai tepat `passiveBoostUntil` dengan ×3, baru dihapus. Ambil koin emas yang sama lagi mengulang durasinya dari awal.
+4. **Batas waktu.** `expireBoosts(now)` dipanggil sebelum setiap akrual. GAJIAN yang baru habis dibayar dulu sampai tepat `passiveBoostUntil` dengan ×6, baru dihapus. Ambil koin emas yang sama lagi mengulang durasinya dari awal.
 5. **Background dan offline.** `onStop` mengakru sampai saat itu dengan pengali aktif, lalu menghapus kedua buff. Jeda saat aplikasi di background dan pemasukan offline (load awal ×1) tidak pernah dikali buff.
 6. **Penyimpanan.** Buff tidak disimpan ke Room atau SharedPreferences dan tidak dikirim ke mana pun. Koin bonus menambah saldo dan `totalEarned` tanpa menambah `manualClicks`.
 7. **Umpan balik.**
@@ -271,7 +272,7 @@ Studi kasus "Tap the Target" sebagai mini-game. Sejak 6 Des 2026 tidak ada lagi 
    - pada 5 detik terakhir WAKTU merah, berdenyut, dan berdetak tiap detik;
    - JEDA dan `onPause` (juga selama hitung mundur) membatalkan timer, menyimpan sisa waktu, dan menyembunyikan koin. LANJUTKAN menjalankan hitung mundur lagi lalu timer baru dari sisa waktu; ULANGI memulai ronde baru;
    - `onFinish` menampilkan overlay WAKTU HABIS! (animasi alpha dan panel memantul), menonaktifkan JEDA, dan menyimpan rekor bila skor lebih tinggi. Jumlah koin dan Rupiah bergulir naik selama 0,7 detik. Bunyinya `Sfx.WIN` untuk rekor, `Sfx.UPGRADE` bila ada koin, dan `Sfx.LOSE` bila nol. REKOR BARU! tampil setelah angka selesai, dengan sinar, konfeti, dan hujan koin.
-3. **Hadiah.** Setiap koin memanggil `MainActivity.collectRushCoin()` di `lifecycleScope` Activity, sehingga koin tetap dibayar dan disimpan bila pemain keluar seketika. Hadiahnya `IncrementalGame.coinRushReward` = 10× `clickReward` (`COIN_RUSH_CLICKS`; upgrade ketukan dan buff kampus ikut), ditambahkan ke saldo dan total terkumpul tanpa menambah `manualClicks`. Koin biasa di Main memakai `bonusCoinReward` (2×). Teks "+Rp…" muncul di posisi koin: memantul naik lalu memudar, atau tampil sesaat bila animasi mati.
+3. **Hadiah.** Setiap koin memanggil `MainActivity.collectRushCoin()` di `lifecycleScope` Activity, sehingga koin tetap dibayar dan disimpan bila pemain keluar seketika. Hadiahnya `IncrementalGame.coinRushReward` = 10× `clickReward` (`COIN_RUSH_CLICKS`; upgrade ketukan dan buff kampus ikut), ditambahkan ke saldo dan total terkumpul tanpa menambah `manualClicks`. Koin biasa di Main memakai `bonusCoinReward` (5×). Teks "+Rp…" muncul di posisi koin: memantul naik lalu memudar, atau tampil sesaat bila animasi mati.
 4. **Rekor dan aturan.** Rekor koin per ronde ada di `GamePreferences.coinRushBest()` (SharedPreferences). Overlay MULAI menampilkan koin emas berputar (`BonusCoinView`, hiasan), aturan, "1 KOIN = Rp…" dengan "nilai ketukan ×10", dan rekor. Nilainya diperbarui dari `gameSnapshots` selama belum mulai.
 5. **Gerak mati.** Langit, cahaya koin, dan bilah waktu tampil diam. Cincin lampu, putaran koin, efek FX, denyut, dan angka bergulir tidak tampil, dan overlay langsung muncul. Hitung mundur dan bunyi tetap ada.
 6. **Aksesibilitas.** Koin memiliki `contentDescription`; lapisan hias disembunyikan dari pembaca layar. Hitung mundur dibacakan lewat live region. Judul overlay ditandai sebagai heading, dan tiap overlay memiliki pane title yang diumumkan pembaca layar saat tampil.
@@ -287,7 +288,7 @@ Studi kasus Kamus diterapkan pada pencapaian. Layar dibuka dari Rekor → BUKA P
    - unit usaha 1/25/100 dan satu dari setiap jenis (`producerCounts`);
    - upgrade pertama dan semua upgrade (`IncrementalGame.isUpgradeOwned`);
    - total terkumpul Rp1 juta/miliar/triliun (`totalEarned`) dan saldo Rp100 juta sekaligus;
-   - jackpot (event, `eventOnly`);
+   - pet Legendaris (id `jackpot`, event, `eventOnly`);
    - buff kampus (`incomeMultiplier ≥ 2`).
 2. **Data.** `AchievementEntity` (tabel `achievements`: `id` teks dari katalog, `sortOrder`, `title` dalam bahasa aktif, `unlockedAtMillis` null saat terkunci) dan `AchievementDao`:
    - `insertMissing` (`@Insert(onConflict = IGNORE)`) + `updateText` (`@Query UPDATE`) dalam `@Transaction sync()`: menambah butir baru dan mengganti judul ke bahasa aktif tanpa menyentuh waktu terbuka;
@@ -296,8 +297,8 @@ Studi kasus Kamus diterapkan pada pencapaian. Layar dibuka dari Rekor → BUKA P
    - `search(pattern)` `suspend` dengan `title LIKE :pattern ESCAPE '\'`; `AchievementRepository.search` meng-escape `\`, `%`, dan `_` lalu membungkusnya `%…%`.
 3. **Membuka.** `MainActivity`:
    - setelah layar pertama tampil, `syncAchievements()` menulis katalog (judul dari `getString`, sehingga pergantian bahasa ikut menyinkronkan), memuat id yang terbuka, lalu membuka diam-diam butir yang sudah dicapai save lama dengan satu Toast (plurals);
-   - `checkAchievements()` berjalan di `updateHud`, sesudah tahanan HUD slot, sehingga pencapaian tidak membocorkan hasil spin. Butir baru langsung ditandai di memori, ditulis ke Room, lalu `celebrateAchievements()` menampilkan Toast, `Sfx.MILESTONE`, dan (bila animasi aktif) cincin, konfeti, serta teks PENCAPAIAN!;
-   - jackpot dibuka di `placeBet` (`unlockEventAchievement`), tetapi perayaannya ditahan sampai HUD diperbarui setelah gulungan berhenti.
+   - `checkAchievements()` berjalan di `updateHud`, sesudah tahanan HUD gacha, sehingga pencapaian tidak membocorkan hasil tarikan. Butir baru langsung ditandai di memori, ditulis ke Room, lalu `celebrateAchievements()` menampilkan Toast, `Sfx.MILESTONE`, dan (bila animasi aktif) cincin, konfeti, serta teks PENCAPAIAN!;
+   - pencapaian pet Legendaris (id `jackpot`) dibuka di `pullGacha` (`unlockEventAchievement`), tetapi perayaannya ditahan sampai animasi gacha ditutup.
 4. **Layar.** `AchievementsFragment` memakai `fragment_achievements.xml`:
    - **Ringkasan:** "N dari 15 terbuka" dari Flow.
    - **Cari:** `doAfterTextChanged` menjalankan `search()` di `viewLifecycleOwner.lifecycleScope`; kolom kosong menampilkan semua.
@@ -309,20 +310,25 @@ Studi kasus Kamus diterapkan pada pencapaian. Layar dibuka dari Rekor → BUKA P
 
 Pencapaian tidak memberi hadiah, tidak mengubah ekonomi atau `incremental_state`, dan tidak dikirim ke Supabase.
 
-## Aturan incremental dan judi
+## Aturan incremental dan gacha
 
 - Saldo awal Rp500.000; klik memberi Rp15.000. Kerja Ganda menggandakan klik, Celengan Baja meningkatkan hasil 50%, Koin Keberuntungan menambah Rp10.000 per klik.
 - Lima belas produsen memiliki biaya dasar yang dipangkas 20% dari rancangan awal; harga usaha sejenis naik 10% majemuk. Kasir 24 Jam menambah pendapatan produsen 25%, Kartu Diskon Grosir mengurangi harga 15%, dan Autotap Kucing menambah pemasukan setara klik dasar setiap 10 detik.
 - Pendapatan offline dihitung paling lama delapan jam (sepuluh jam dengan Mesin Waktu DIY) pada pengali lokasi 1×.
-- Judi menggunakan saldo virtual. Dua putaran awal membayar bruto 2×; peluang selanjutnya kalah/2×/10× sebesar 85/14/1, lalu 84/14/2 sesudah peningkatan Jackpot. VIP membuka slider taruhan sebesar 1–100% saldo (stake dibulatkan ke bawah ke Rupiah penuh). Buff kampus menggandakan pembayaran kemenangan yang sedang diberikan, bukan jumlah taruhan atau dampak kalah.
-- Koin bonus di Main membayar 2× nilai ketukan. Koin emas memberi LEMBUR (ketukan ×5, 15 detik), GAJIAN (pemasukan otomatis ×3, 30 detik), atau REZEKI NOMPLOK (60 detik pemasukan, minimal 20× ketukan). Buff tidak berlaku untuk judi, Kejar Koin, atau pemasukan offline, dan tidak disimpan.
+- Gacha Pet (pengganti meja judi sejak 8 Desember 2026, aturan di `Pets.kt`):
+  - Rp5 juta per tarikan dari saldo virtual; tarikan 1× pertama gratis. Tiket Gacha 10× membuka tarikan 10× (Rp50 juta).
+  - Peluang Biasa/Langka/Epik/Legendaris 60/27/10/3; Jimat Keberuntungan mengubahnya menjadi 57/27/10/6. Legendaris pasti keluar paling lambat pada tarikan ke-40 sejak Legendaris terakhir. Peluang dan sisa tarikan tampil di layar.
+  - Lima pet: Kapas (kelinci, Biasa), Mizu (ubur-ubur, Langka), Lili (ngengat bulan, Langka), Sora (burung hantu, Epik), Zamrud (naga, Legendaris). Bonus pendamping: Kapas ketukan +10%; Mizu usaha +5%; Lili keduanya +5%; Sora keduanya +10%; Zamrud keduanya +25%. Bonus juga berlaku untuk pemasukan offline.
+  - Salinan ke-3 membuka wujud manusia (foto profil 1:1) dan menggandakan bonus. Mulai salinan ke-4, 25% harga tarikan dikembalikan (50% dengan Asuransi Duplikat). Pengembalian tidak menambah `totalEarned`.
+  - Hasil dibayar, diundi, dan disimpan (`saveGacha`, satu `@Transaction`) sebelum animasi. Warna kapsul tidak pernah melebihi kelangkaan hasil sebenarnya, jadi tidak ada near-miss palsu.
+- Koin bonus biasa di Main membayar 5× nilai ketukan. Koin emas memberi LEMBUR (ketukan ×10, 15 detik), GAJIAN (pemasukan otomatis ×6, 30 detik), atau REZEKI NOMPLOK (150 detik pemasukan, minimal 50× ketukan). Buff tidak berlaku untuk gacha, Kejar Koin, atau pemasukan offline, dan tidak disimpan.
 - Tidak ada pembayaran atau transaksi uang sungguhan. Akun dan backend hanya dipakai untuk Rekor Online.
 
 ## Room dan migrasi
 
-Database versi 1 menyimpan sesi/bulan prototipe edukatif. Migrasi 1→2 mempertahankan tabel tersebut dan membuat incremental_state serta producer_counts. Migrasi 2→3 menambahkan kolom lastLocationBonusAtMillis. Migrasi 3→4 menambahkan tujuh flag boolean untuk upgrade baru dengan nilai default false. Migrasi 4→6 hanya menjalankan `CREATE TABLE IF NOT EXISTS achievements (…)` untuk Pencapaian. Versi 5 hanya ada di build uji Target Tabungan yang tidak dirilis; migrasi 5→6 menghapus tabel `savings_goals`-nya lalu membuat `achievements`. SQL `CREATE TABLE` sama persis dengan SQL yang dibuat Room di `GameDatabase_Impl` (hasil KSP), karena Room memvalidasi skema saat database dibuka. Kolom bonus lama tetap dipertahankan demi kompatibilitas. Katalog tidak mengubah ID empat usaha pertama; item baru disimpan memakai ID masing-masing. Rantai migrasi sudah terdaftar di Room, tetapi belum diuji dengan database lama berisi data.
+Database versi 1 menyimpan sesi/bulan prototipe edukatif. Migrasi 1→2 mempertahankan tabel tersebut dan membuat incremental_state serta producer_counts. Migrasi 2→3 menambahkan kolom lastLocationBonusAtMillis. Migrasi 3→4 menambahkan tujuh flag boolean untuk upgrade baru dengan nilai default false. Migrasi 4→6 hanya menjalankan `CREATE TABLE IF NOT EXISTS achievements (…)` untuk Pencapaian. Versi 5 hanya ada di build uji Target Tabungan yang tidak dirilis; migrasi 5→6 menghapus tabel `savings_goals`-nya lalu membuat `achievements`. Migrasi 6→7 menambah kolom `gachaPulls`, `gachaSpent`, `pullsSinceLegendary`, dan `activePet` pada `incremental_state` serta tabel `pets(petId, copies)`; kolom `gamble*` lama tetap ada tanpa dipakai. SQL `CREATE TABLE` sama persis dengan SQL yang dibuat Room di `GameDatabase_Impl` (hasil KSP), karena Room memvalidasi skema saat database dibuka. Kolom bonus lama tetap dipertahankan demi kompatibilitas. Katalog tidak mengubah ID empat usaha pertama; item baru disimpan memakai ID masing-masing. Rantai migrasi sudah terdaftar di Room, tetapi belum diuji dengan database lama berisi data.
 
-**Flow.** Simpan dan muat tetap memakai fungsi `suspend`. Untuk pengamatan, `GameDao` punya dua query yang mengembalikan `Flow`: `observeIncrementalState()` (baris `incremental_state` id 1) dan `observeProducerUnitTotal()` (`SUM(count)` dari `producer_counts`). `GameRepository.observeSavedProgress()` menggabungkan keduanya dengan `combine` dan `distinctUntilChanged` menjadi `SavedProgress` (saldo, total unit, waktu simpan). Room memancarkan nilai baru setelah setiap transaksi tulis ke tabel itu. `StatsFragment` mengumpulkannya dengan `viewLifecycleOwner.lifecycleScope` + `repeatOnLifecycle(STARTED)`, sehingga DATA TERSIMPAN berubah sendiri setiap kali `MainActivity` menyimpan (setiap aksi dan setiap 5 detik saat ada pemasukan pasif). Nilai ini sengaja berbeda dari HUD, yang membaca state di memori. Pengamatan ini tidak mengubah skema; versi 6 datang dari Pencapaian.
+**Flow.** Simpan dan muat tetap memakai fungsi `suspend`. Untuk pengamatan, `GameDao` punya dua query yang mengembalikan `Flow`: `observeIncrementalState()` (baris `incremental_state` id 1) dan `observeProducerUnitTotal()` (`SUM(count)` dari `producer_counts`). `GameRepository.observeSavedProgress()` menggabungkan keduanya dengan `combine` dan `distinctUntilChanged` menjadi `SavedProgress` (saldo, total unit, waktu simpan). Room memancarkan nilai baru setelah setiap transaksi tulis ke tabel itu. `StatsFragment` mengumpulkannya dengan `viewLifecycleOwner.lifecycleScope` + `repeatOnLifecycle(STARTED)`, sehingga DATA TERSIMPAN berubah sendiri setiap kali `MainActivity` menyimpan (setiap aksi dan setiap 5 detik saat ada pemasukan pasif). Nilai ini sengaja berbeda dari HUD, yang membaca state di memori. Pengamatan ini tidak mengubah skema.
 
 **Loop tick.** Loop tick satu detik diluncurkan sekali di `MainActivity.onCreate` dengan `repeatOnLifecycle(STARTED)`. Sebelumnya loop diluncurkan di `onStart`, sehingga setiap siklus stop/start menambah loop baru (lint `RepeatOnLifecycleWrongUsage`).
 
@@ -396,18 +402,19 @@ Rekor Online tidak menyentuh Room. Skor berasal dari klien, sehingga tidak ada a
 - ShopDetailScreen.kt — `ShopItemDetailFragment` dengan `newInstance`/`arguments`.
 - GameNotifications.kt, GameMessagingService.kt — channel, topik, token, dan tampilan notifikasi FCM; `FirebaseMessagingService`.
 - GameSounds.kt — SoundPool dan synthesizer efek suara.
-- CatalogText.kt — nama/deskripsi katalog dan judul hasil judi dari string resource.
+- CatalogText.kt — nama/deskripsi katalog dan teks pet dari string resource.
 - PixelUi.kt — kit UI pixel (bingkai, tombol, helper teks/panel, aturan gerak) dan plumbing fragment.
 - PixelSprites.kt — palet sprite, `PixelSprite`, dan katalog `Sprites`.
 - PixelWidgets.kt — widget dan drawable pixel bersama (sprite view, `PixelSpriteDrawable` untuk ikon tab, koin HUD, meter, sakelar, pola, HUD, latar tab bar, kartu tekan).
-- PixelSliderView.kt — slider persentase taruhan VIP.
+- Pets.kt — katalog pet, peluang, jaminan, bonus, dan undian gacha.
 - PixelControls.kt — gaya arcade untuk AlertDialog, EditText, Spinner, ImageButton, dan ProgressBar (`pixelDialogBuilder`, `stylePixelField`, `stylePixelSpinner`, `stylePixelIconButton`, `PixelCoinSpinnerDrawable`).
 - BonusCoinView.kt — `BonusCoinView` dan `BonusCoinKind`: koin bonus biasa, emas, dan Hujan Koin di Main.
 - MoneyFormat.kt — format Rupiah penuh dan ringkas; singkatan mengikuti bahasa (`MoneyText`).
-- MainScreen.kt, ShopScreen.kt, GamblingScreen.kt, StatsScreen.kt — empat layar (GameFragment, ShopFragment, GamblingFragment, StatsFragment), termasuk koin bonus dan chip buff, UI izin/buff kampus, adapter toko dengan tekan lama, Intent ke Bagikan Statistik, sakelar notifikasi, dan RadioGroup bahasa.
+- MainScreen.kt, ShopScreen.kt, GachaScreen.kt, StatsScreen.kt — empat layar (GameFragment, ShopFragment, GachaFragment, StatsFragment), termasuk koin bonus dan chip buff, UI izin/buff kampus, adapter toko dengan tekan lama, Intent ke Bagikan Statistik, sakelar notifikasi, dan RadioGroup bahasa.
 - ArcadeBackdropView.kt, PiggyBankView.kt, PixelShopIconView.kt, PixelTextView.kt — gambar dan teks pixel.
 - FxLayer.kt — lapisan efek partikel (koin sprite, kilau bintang, konfeti), teks pop beroutline, gelombang, sinar matahari berputar (`rays`), kilatan, dan getar layar.
-- SlotMachineView.kt — mesin slot tiga gulungan untuk layar Judi (presentasi saja).
+- GachaMachineView.kt, GachaRevealView.kt — mesin kapsul dan animasi pembukaan (presentasi saja).
+- PetViews.kt — lembar animasi pet, foto wujud manusia, dan panggung celengan + pendamping di Main.
 - CampusLocation.kt — batas area kampus (`CampusArea`, `UnsriCampusGeofence.areas`), pemeriksaan fix, dan monitoring lokasi foreground (Fused Location Provider, cadangan LocationManager).
 - CampusMapScreen.kt — `CampusMapFragment`: Peta Kampus dengan Google Maps SDK (poligon area, marker, kamera, titik My Location).
 - OnlineRecordSection.kt — bagian REKOR ONLINE di layar Rekor (papan, akun, kirim/hapus rekor, COBA LAGI).
@@ -431,8 +438,8 @@ Rekor Online tidak menyentuh Room. Skor berasal dari klien, sehingga tidak ada a
 | Layout dan style XML | ConstraintLayout (Main, dialog akun), LinearLayout + `layout_weight` (Bagikan Statistik, toolbar Pencapaian dengan ImageButton), style View di `styles.xml` dengan atribut kustom `PixelButton` (`attrs.xml`), tema di `themes.xml` |
 | ViewModel | Status papan Rekor Online: `LeaderboardViewModel` + `StateFlow`, `activityViewModels()`, `viewModelScope` |
 | BottomNavigationView + menu XML | Navigasi empat tab, bergaya arcade (ikon sprite, tuts emas bergeser) |
-| Kontrol input | CheckBox, Spinner, EditText + `error` (Bagikan Statistik), CheckBox Ingat saya dan ImageButton mata password (dialog akun), ImageButton toolbar Pencapaian, RadioGroup bahasa dan tema, sakelar pixel, slider VIP |
-| Room | Progres game dengan DAO `suspend`; DATA TERSIMPAN diamati lewat `Flow`; Pencapaian dengan `@Insert`/`@Query UPDATE`/`@Transaction`, daftar `Flow`, dan pencarian `LIKE` (migrasi ke versi 6) |
+| Kontrol input | CheckBox, Spinner, EditText + `error` (Bagikan Statistik), CheckBox Ingat saya dan ImageButton mata password (dialog akun), ImageButton toolbar Pencapaian, RadioGroup bahasa dan tema, sakelar pixel |
+| Room | Progres game dengan DAO `suspend`; DATA TERSIMPAN diamati lewat `Flow`; Pencapaian dengan `@Insert`/`@Query UPDATE`/`@Transaction`, daftar `Flow`, dan pencarian `LIKE` (migrasi 4→6) |
 | RecyclerView | Daftar toko dengan scroll mandiri; papan Rekor Online dari REST API (`LeaderboardAdapter`); Pencapaian dari Room dengan payload progres, sebagai daftar (`LinearLayoutManager`) atau grid lencana (`GridLayoutManager`) |
 | FrameLayout dan CountDownTimer | Kejar Koin: semua lapisan dalam satu FrameLayout, latar ImageView, koin di posisi acak (`x`/`y`), `CountDownTimer` 30 detik dengan jeda/lanjut, dan overlay Game Over |
 | SharedPreferences | Animasi, suara, notifikasi, bahasa, tema, pilihan monitoring buff kampus, rekor Kejar Koin, dan tampilan daftar/grid Pencapaian; kunci sesi `ingat_saya`/`waktu_login` di berkas terpisah milik `SessionManager` |

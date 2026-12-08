@@ -13,9 +13,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         MonthRecordEntity::class,
         IncrementalStateEntity::class,
         ProducerEntity::class,
-        AchievementEntity::class
+        AchievementEntity::class,
+        PetEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 abstract class GameDatabase : RoomDatabase() {
@@ -30,7 +31,7 @@ abstract class GameDatabase : RoomDatabase() {
                 context.applicationContext,
                 GameDatabase::class.java,
                 "tabungan_pintar.db"
-            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_6, MIGRATION_5_6).build().also { instance = it }
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_6, MIGRATION_5_6, MIGRATION_6_7).build().also { instance = it }
         }
 
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -85,6 +86,17 @@ abstract class GameDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("DROP TABLE IF EXISTS `savings_goals`")
                 db.execSQL(CREATE_ACHIEVEMENTS)
+            }
+        }
+
+        /** Pet gacha: new columns and a new table only. The old gamble columns stay, unused, for the saved row. */
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE incremental_state ADD COLUMN gachaPulls INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE incremental_state ADD COLUMN gachaSpent INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE incremental_state ADD COLUMN pullsSinceLegendary INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE incremental_state ADD COLUMN activePet TEXT")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `pets` (`petId` TEXT NOT NULL, `copies` INTEGER NOT NULL, PRIMARY KEY(`petId`))")
             }
         }
     }

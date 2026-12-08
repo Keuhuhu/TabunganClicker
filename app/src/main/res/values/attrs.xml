@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- FitTextView (PixelTextView and PixelButton): shrink a line that is too wide instead of cutting it off. -->
+    <declare-styleable name="FitTextView">
+        <attr name="pixelFitWidth" format="boolean" />
+    </declare-styleable>
+
     <!--
         Custom attributes of PixelButton (Praktek 2, Custom Style), so a layout or a style in styles.xml
         can pick the kind of arcade key and its colors, as the course's PrimaryButtonStyle picks
