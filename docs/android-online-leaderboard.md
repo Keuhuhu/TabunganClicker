@@ -1,6 +1,6 @@
 # Rekor Online: penyiapan Supabase dan pemeriksaan manual
 
-Rekor Online adalah papan peringkat kasual di layar Rekor. Siapa pun dapat melihat 100 skor teratas. Pemain yang masuk dengan email terkonfirmasi dapat mengirim snapshot **total terkumpul** dengan nama tampilan, memperbaruinya, atau menghapusnya. Game, klik, usaha, judi, dan save Room tetap berjalan tanpa internet. Save Room tidak disinkronkan ke cloud.
+Rekor Online adalah papan peringkat kasual di layar Rekor. Siapa pun dapat melihat 100 skor teratas. Pemain yang masuk dengan email terkonfirmasi dapat mengirim snapshot **total terkumpul** dengan nama tampilan, memperbaruinya, atau menghapusnya. Game, klik, usaha, gacha, dan save Room tetap berjalan tanpa internet. Save Room tidak disinkronkan ke cloud.
 
 Status implementasi dan bukti pemeriksaan dicatat di [status proyek Android](android-project-status.md). Dokumen ini berisi langkah yang harus dikerjakan sendiri di dashboard Supabase, karena repository tidak menyimpan kunci atau kredensial apa pun.
 

@@ -69,13 +69,24 @@ data class IncrementalStateEntity(
     @ColumnInfo(defaultValue = "0") val wholesaleDiscount: Boolean = false,
     @ColumnInfo(defaultValue = "0") val timeMachineDiy: Boolean = false,
     @ColumnInfo(defaultValue = "0") val lossInsurance: Boolean = false,
-    @ColumnInfo(defaultValue = "0") val luckyCoin: Boolean = false
+    @ColumnInfo(defaultValue = "0") val luckyCoin: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val gachaPulls: Long = 0,
+    @ColumnInfo(defaultValue = "0") val gachaSpent: Long = 0,
+    @ColumnInfo(defaultValue = "0") val pullsSinceLegendary: Int = 0,
+    val activePet: String? = null
 )
 
 @Entity(tableName = "producer_counts")
 data class ProducerEntity(
     @PrimaryKey val producerId: String,
     val count: Int
+)
+
+/** Copies owned of one gacha pet; the catalog lives in code (Pets.kt). */
+@Entity(tableName = "pets")
+data class PetEntity(
+    @PrimaryKey val petId: String,
+    val copies: Int
 )
 
 /**

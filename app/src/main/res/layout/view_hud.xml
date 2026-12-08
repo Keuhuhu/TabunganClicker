@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Money HUD shown above every screen: a recessed balance display with a spinning coin, the income chip,
-     and the campus 2× badge. Backgrounds are pixel drawables set in MainActivity. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     and the campus 2× badge. HudBarLayout shrinks the balance and the rate when the row is full.
+     Backgrounds are pixel drawables set in MainActivity. -->
+<com.example.tabunganpintar.HudBarLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/hudBar"
     android:layout_width="match_parent"
@@ -90,4 +91,4 @@
         android:textColor="@color/key_ink"
         android:textSize="@dimen/text_label"
         android:visibility="gone" />
-</LinearLayout>
+</com.example.tabunganpintar.HudBarLayout>

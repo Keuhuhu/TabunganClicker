@@ -21,7 +21,6 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.DimenRes
-import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.content.withStyledAttributes
 import androidx.fragment.app.Fragment
@@ -79,15 +78,15 @@ internal fun motionEnabled(context: Context): Boolean {
  * system's own touch-feedback setting and need no permission.
  */
 internal object Haptics {
-    /** Light tick: piggy taps, tab switches, reel stops. */
+    /** Light tick: piggy taps, tab switches, the gacha crank. */
     const val TAP = HapticFeedbackConstants.KEYBOARD_TAP
-    /** Successful action: purchases and wins. */
+    /** Successful action: purchases and new pets. */
     val CONFIRM: Int =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY
-    /** Failed action: losing spins. */
+    /** Failed action. */
     val REJECT: Int =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.VIRTUAL_KEY
-    /** Big moment: combo milestones, jackpots, balance milestones. */
+    /** Big moment: combo milestones, a pet reveal, balance milestones. */
     const val HEAVY = HapticFeedbackConstants.LONG_PRESS
 }
 
@@ -372,10 +371,16 @@ class PixelButton @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = android.R.attr.textViewStyle
-) : AppCompatTextView(context, attrs, defStyleAttr) {
+) : FitTextView(context, attrs, defStyleAttr) {
     val frame: PixelFrameDrawable = PixelFrameDrawable(context).apply { reactsToState = true }
     private var labelShadow: Int = context.getColor(R.color.pixel_shadow)
     private var ready = false
+    /** Space left and right of the label; a narrow key uses less. */
+    var sidePadding: Int = context.dimenPx(R.dimen.space_medium)
+        set(value) {
+            field = value
+            refresh()
+        }
 
     init {
         background = frame
@@ -460,7 +465,7 @@ class PixelButton @JvmOverloads constructor(
     private fun refresh() {
         if (!ready) return
         val unit = context.pixelUnit()
-        val side = context.dimenPx(R.dimen.space_medium)
+        val side = sidePadding
         // Two units above the label; below it the same, plus the space the key side takes.
         val reservedBottom = frame.reservedBottom.toInt()
         setPadding(side, unit * 2 + context.dp(2), side + frame.reservedRight.toInt(), unit * 2 + context.dp(2) + reservedBottom)

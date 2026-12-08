@@ -16,8 +16,8 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- The piggy bank is added here in code and fills this square. -->
-    <FrameLayout
+    <!-- The piggy bank, and the gacha companion beside it (PetViews.kt). -->
+    <com.example.tabunganpintar.PiggyStageLayout
         android:id="@+id/piggyStage"
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -55,12 +55,17 @@
         android:id="@+id/gameCombo"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/page_horizontal_padding"
         android:layout_marginTop="@dimen/space_large"
+        android:layout_marginEnd="@dimen/page_horizontal_padding"
         android:importantForAccessibility="no"
+        android:maxLines="1"
         tools:text="COMBO ×3"
         android:textColor="@color/gold"
         android:textSize="@dimen/text_title"
         android:visibility="invisible"
+        app:layout_constrainedWidth="true"
+        app:pixelFitWidth="true"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -118,9 +123,13 @@
         style="@style/Widget.TabunganPintar.PixelButton.Primary"
         android:layout_width="wrap_content"
         android:layout_height="62dp"
+        android:layout_marginStart="@dimen/page_horizontal_padding"
+        android:layout_marginEnd="@dimen/page_horizontal_padding"
         android:minWidth="250dp"
         tools:text="KETUK  +Rp15K"
         android:textSize="@dimen/text_heading"
+        app:layout_constrainedWidth="true"
+        app:pixelFitWidth="true"
         app:layout_constraintBottom_toTopOf="@id/gameLifetime"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
@@ -174,15 +183,37 @@
                 android:importantForAccessibility="no" />
         </FrameLayout>
 
-        <TextView
-            android:id="@+id/campusHint"
+        <!-- Status in two short lines, so it stays tidy on a 360dp phone; screen readers get the full sentence. -->
+        <LinearLayout
+            android:id="@+id/campusStatus"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/space_small"
             android:layout_weight="1"
-            android:text="@string/campus_hint_off"
-            android:textColor="@color/muted"
-            android:textSize="@dimen/text_caption" />
+            android:contentDescription="@string/campus_hint_off"
+            android:focusable="true"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/campusTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="no"
+                android:text="@string/campus_title_off"
+                android:textColor="@color/ink"
+                android:textSize="@dimen/text_label"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/campusDetail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:importantForAccessibility="no"
+                android:text="@string/campus_detail_off"
+                android:textColor="@color/muted"
+                android:textSize="@dimen/text_caption" />
+        </LinearLayout>
 
         <com.example.tabunganpintar.PixelButton
             android:id="@+id/campusButton"

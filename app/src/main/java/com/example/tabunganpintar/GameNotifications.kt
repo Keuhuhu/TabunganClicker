@@ -36,7 +36,9 @@ object GameNotifications {
     const val TAB_MAIN = "main"
     const val TAB_SHOP = "shop"
     const val TAB_STATS = "rekor"
-    const val TAB_GAMBLING = "judi"
+    const val TAB_GACHA = "gacha"
+    /** The tab's name before the gacha replaced Judi; the server function still knows only this one. */
+    const val TAB_GACHA_OLD = "judi"
 
     /** Firebase is set up in this build and FirebaseApp started (from google-services.json). */
     fun isAvailable(context: Context): Boolean =

@@ -21,6 +21,6 @@
 
     <item
         android:id="@+id/nav_learn"
-        android:title="@string/tab_gambling"
-        app:contentDescription="@string/tab_gambling_description" />
+        android:title="@string/tab_gacha"
+        app:contentDescription="@string/tab_gacha_description" />
 </menu>

@@ -15,9 +15,10 @@ Kasus runtime belum lulus sampai dijalankan pada emulator/perangkat. Catat model
 | DB-03 | Migrasi 2→3 menambah `lastLocationBonusAtMillis` dengan default 0. | Belum diuji pada database versi 2 |
 | DB-04 | Migrasi 3→4 menambah tujuh flag upgrade dengan default false dan mempertahankan saldo/usaha lama. | Source terdaftar; migrasi data belum diuji |
 | DB-06 | Migrasi ke versi 6: memasang APK baru di atas save versi 4 (atau versi 5 dari build uji Target Tabungan) membuka game dengan saldo, usaha, dan upgrade yang sama; tabel `achievements` terisi 15 butir saat load. | SQL migrasi identik dengan `GameDatabase_Impl` hasil KSP (6 Des 2026); migrasi data belum diuji di HP |
+| DB-07 | Migrasi ke versi 7: memasang APK baru di atas save versi 6 mempertahankan saldo, usaha, upgrade, dan pencapaian; tarikan gacha pertama gratis. | Belum diuji runtime |
 | DB-05 | Saldo, semua usaha, upgrade, dan statistik bertahan setelah aplikasi dimulai ulang. | Belum diuji |
 
-## Loop, katalog, dan judi
+## Loop, katalog, dan gacha
 
 | ID | Skenario | Status |
 |---|---|---|
@@ -27,8 +28,11 @@ Kasus runtime belum lulus sampai dijalankan pada emulator/perangkat. Catat model
 | GAME-04 | Semua 15 usaha muncul urut dengan biaya dan pendapatan yang sesuai; pembelian menambah income. | Belum diuji runtime |
 | GAME-05 | Kartu Diskon Grosir mengurangi biaya unit sebesar 15%, tanpa mengubah kenaikan 10% sebelum diskon. | Belum diuji runtime |
 | GAME-06 | Offline income maksimum 8 jam; Mesin Waktu DIY menaikkan cap menjadi 10 jam. | Belum diuji runtime |
-| GAM-01 | Dua putaran judi awal membayar bruto 2×; peluang normal dan upgrade Jackpot benar. | Belum diuji runtime |
-| GAM-02 | VIP membuka slider taruhan 1–100% saldo (plus pilihan cepat 10/25/50%/ALL IN); Asuransi Boncos mengembalikan 25% taruhan yang kalah. | Belum diuji runtime |
+| GAM-01 | Tarikan 1× pertama gratis, berikutnya Rp5 juta. Pet pertama otomatis menjadi pendamping dan tampil di samping celengan. | Belum diuji runtime |
+| GAM-02 | Tiket Gacha 10× membuka tarikan 10×. Jimat mengubah peluang Legendaris ke 6%. Asuransi mengubah pengembalian ke 50%. | Belum diuji runtime |
+| GAM-03 | Salinan ke-3 memainkan perubahan ke wujud manusia dan membuka fotonya di koleksi; bonus menjadi dua kali lipat. Salinan ke-4 mengembalikan sebagian harga tanpa menaikkan total terkumpul. | Belum diuji runtime |
+| GAM-04 | Keluar paksa atau memutar layar di tengah animasi: pet dan saldo tetap tersimpan, dan HUD tidak membeku. | Belum diuji runtime |
+| GAM-05 | Mengganti atau mengistirahatkan pendamping mengubah pendapatan; posisi celengan, lantai, dan koin tetap rapi di layar 360dp. | Belum diuji runtime |
 
 ## Upgrade dan Shop
 
@@ -46,48 +50,49 @@ Kasus runtime belum lulus sampai dijalankan pada emulator/perangkat. Catat model
 | ID | Skenario | Status |
 |---|---|---|
 | PREF-01 | Switch animasi aktif secara default dan bertahan setelah restart. | Belum diuji runtime |
-| PREF-02 | Animasi ketukan, koin dan angka hadiah, tekan tombol, pembelian, mesin slot, dan pindah tab berhenti saat pengaturan dimatikan. | Belum diuji runtime |
+| PREF-02 | Animasi ketukan, koin dan angka hadiah, tekan tombol, pembelian, mesin gacha, dan pindah tab berhenti saat pengaturan dimatikan. | Belum diuji runtime |
 | GPS-01 | Izin lokasi baru diminta setelah pemain mengaktifkan buff; menolak izin tidak menghalangi game. | Belum diuji runtime |
 | GPS-02 | Fix segar (maksimal 30 detik), akurasi maksimal 100m, dan lokasi di Indralaya/Bukit Besar membuat multiplier menjadi 2×. | Belum diuji pada lokasi fisik |
-| GPS-03 | Klik, pemasukan usaha aktif, dan payout judi menjadi 2×; biaya taruhan/kekalahan tidak digandakan. | Belum diuji runtime |
+| GPS-03 | Klik dan pemasukan usaha aktif menjadi 2×; gacha tidak terpengaruh. | Belum diuji runtime |
 | GPS-04 | Lokasi invalid, di luar area, GPS mati, izin tidak tersedia, buff off, atau app background mengembalikan penghasilan ke 1×; offline selalu 1×. | Belum diuji runtime |
 | GPS-05 | Koordinat tidak disimpan, ditulis ke log, atau dikirim ke jaringan. | Source diperiksa; runtime/network belum diperiksa |
 | GPS-06 | Pada perangkat dengan Google Play services, buff memakai Fused Location Provider: status berubah dari "Memeriksa lokasi" ke hasil area dalam ±30 detik; mematikan lokasi saat memantau menampilkan "GPS tidak aktif". | Build lulus 4 Des 2026; belum diuji runtime |
 | GPS-07 | Pada emulator/perangkat tanpa Google Play services, buff tetap berjalan lewat LocationManager GPS dengan aturan yang sama. | Belum diuji runtime |
 | GPS-08 | Pemain diam di dalam area kampus (emulator: Set Location sekali, lalu tunggu lebih dari 1 menit tanpa mengubah titik): status tetap BUFF 2× AKTIF dan tidak berubah menjadi "Belum ada fix GPS segar". | Perbaikan 5 Des; belum diuji runtime |
 | GPS-09 | Buff menyala di luar kampus dengan fix akurat: panel kampus dan Peta Kampus menampilkan jarak ke area terdekat (mis. "3,2 km ke Indralaya"), berubah saat pemain berpindah cukup jauh, dan berganti menjadi BUFF 2× AKTIF saat masuk area. Status awal muncul lebih cepat bila HP punya lokasi terakhir yang masih segar. Jarak tidak disimpan atau dikirim. | Build lulus 6 Des 2026; belum diuji runtime |
-| SND-01 | Dengan Suara game aktif, terdengar bunyi pada ketukan celengan (nada naik saat combo), bonus combo, beli usaha, upgrade, tarik tuas, tiap gulungan berhenti, menang/jackpot/kalah, dan tonggak saldo. | Build lulus 4 Des 2026; belum diuji runtime |
+| SND-01 | Dengan Suara game aktif, terdengar bunyi pada ketukan celengan (nada naik saat combo), bonus combo, beli usaha, upgrade, engkol, detak, dan pembukaan kapsul gacha, dan tonggak saldo. | Build lulus 4 Des 2026; belum diuji runtime |
 | SND-02 | Mematikan Suara game di Rekor membungkam semua efek; pilihan bertahan setelah aplikasi ditutup dan dibuka lagi. | Belum diuji runtime |
 | SND-03 | Ketukan sangat cepat (±10/detik) tidak membuat bunyi menumpuk atau pecah, dan aplikasi tidak tersendat. | Belum diuji runtime |
-| SND-04 | Keluar ke layar utama Android saat bunyi panjang (jackpot) berjalan menghentikan bunyi; membuka aplikasi lagi tidak crash. Tombol volume mengubah volume media. | Belum diuji runtime |
+| SND-04 | Keluar ke layar utama Android saat bunyi panjang (Legendaris) berjalan menghentikan bunyi; membuka aplikasi lagi tidak crash. Tombol volume mengubah volume media. | Belum diuji runtime |
 | FLOW-01 | Rekor → DATA TERSIMPAN menampilkan saldo, unit usaha, dan jam simpan dari Room; selama layar terbuka dan ada pemasukan pasif, jam simpan dan saldo tersimpan berubah sendiri sekitar setiap 5 detik. | Build lulus 4 Des 2026; belum diuji runtime |
 | FLOW-02 | Setelah membeli usaha lalu membuka Rekor, UNIT USAHA TERSIMPAN sama dengan USAHA DIMILIKI. | Belum diuji runtime |
 | LANG-01 | Memilih ENGLISH di Rekor memuat ulang layar dalam bahasa Inggris dan tetap di tab Rekor; saldo, usaha, dan upgrade tidak berubah; tidak muncul toast pendapatan offline. | Build lulus 4 Des 2026; belum diuji runtime |
-| LANG-02 | Dalam English, layar Main, Usaha, Rekor, Judi, HUD, tab bar, toast, dan nama/deskripsi katalog berbahasa Inggris; singkatan nominal memakai K/M/B/T dengan titik desimal (mis. Rp2.3M). Tidak ada teks terpotong pada layar 320dp. | Belum diuji runtime |
+| LANG-02 | Dalam English, layar Main, Usaha, Rekor, Gacha, HUD, tab bar, toast, dan nama/deskripsi katalog berbahasa Inggris; singkatan nominal memakai K/M/B/T dengan titik desimal (mis. Rp2.3M). Tidak ada teks terpotong pada layar 320dp. | Belum diuji runtime |
 | LANG-03 | Pilihan bahasa bertahan setelah aplikasi ditutup paksa dan dibuka lagi, pada Android 13+ dan pada Android 12 ke bawah. | Belum diuji runtime |
 | LANG-04 | Pada Android 13+, aplikasi muncul di Pengaturan → Bahasa aplikasi dengan pilihan Indonesia/English; perangkat berbahasa Inggris tetap membuka game dalam bahasa Indonesia sampai pemain memilih English. | Belum diuji runtime |
-| UI-01 | Main, Usaha, Statistik, dan Judi berfungsi pada layar potret kecil/besar. | Sebagian: keempat layar tampil tanpa terpotong di emulator 1080×2400/420dpi (4 Des 2026, sebelum unit pixel 3dp); layar kecil belum diuji |
+| UI-01 | Main, Usaha, Statistik, dan Gacha berfungsi pada layar potret kecil/besar. | Sebagian: keempat layar tampil tanpa terpotong di emulator 1080×2400/420dpi (4 Des 2026, sebelum unit pixel 3dp); layar kecil belum diuji |
 | UI-07 | HUD di atas menampilkan saldo dan pendapatan per detik di semua tab dan ikut bertambah setiap detik; badge 2× hanya muncul saat buff kampus aktif. | Belum diuji runtime |
 | UI-08 | Tab bar pixel berpindah ke keempat layar; tuts emas bergeser ke tab terpilih, ikon tab terpilih melompat, dan ikon tab lain memudar. | Belum diuji runtime; sejak 5 Des diperiksa lewat NAV-01 sampai NAV-05 |
 | UI-09 | Di Usaha, tab USAHA/UPGRADE berganti daftar; mengetuk baris yang terjangkau membeli item; baris redup tidak bereaksi; upgrade yang dimiliki hijau dan berada di bawah. | Belum diuji runtime |
-| UI-02 | Saldo di HUD tampil ringkas (mis. Rp2,3Jt, Rp1,1M) tanpa terpotong; nilai penuh terlihat di Rekor dan hasil judi; tidak ada simbol `$` di teks. | Build lulus 4 Des 2026; belum diuji runtime |
+| UI-02 | Saldo di HUD tampil ringkas (mis. Rp2,3Jt, Rp1,1M) tanpa terpotong; nilai penuh terlihat di Rekor; tidak ada simbol `$` di teks. | Build lulus 4 Des 2026; belum diuji runtime |
 | UI-03 | Baris beli dan tombol taruh yang saldonya belum cukup tampak redup dan tidak bisa ditekan; upgrade yang dimiliki tetap hijau "DIMILIKI". | Belum diuji runtime |
-| UI-04 | Mematikan Animasi game, atau mengaktifkan "Hapus animasi" di Android, menghentikan animasi ketukan, hadiah, pembelian, hasil judi, dan pindah tab; ketukan cepat beruntun tetap tercatat. | Belum diuji runtime |
-| UI-06 | Judul layar, saldo Main/Judi, ringkasan Shop, dan angka hadiah pop tampil dengan font pixel Silkscreen; tidak ada glyph kosong atau teks terpotong pada layar 320dp. | Build lulus 4 Des 2026; belum diperiksa visual |
-| UI-05 | Tombol taruhan aktif kembali sendiri begitu saldo di HUD cukup. | Belum diuji runtime |
+| UI-04 | Mematikan Animasi game, atau mengaktifkan "Hapus animasi" di Android, menghentikan animasi ketukan, hadiah, pembelian, hasil gacha, dan pindah tab; ketukan cepat beruntun tetap tercatat. | Belum diuji runtime |
+| UI-06 | Judul layar, saldo Main, ringkasan Shop, dan angka hadiah pop tampil dengan font pixel Silkscreen; tidak ada glyph kosong atau teks terpotong pada layar 320dp. | Build lulus 4 Des 2026; belum diperiksa visual |
+| UI-05 | Tombol tarik gacha terang kembali begitu saldo cukup. | Belum diuji runtime |
 | FX-01 | Ketukan celengan: celengan memantul, koin keluar dari celah dan memantul di tumpukan, angka hadiah muncul; COMBO dan petunjuk "BONUS 10× DI ×50" muncul mulai ketukan ke-3 dan hilang ±1 detik setelah berhenti. | Build lulus 4 Des 2026; belum diuji runtime |
 | FX-02 | Ketukan sangat cepat (±10/detik selama 10 detik) tetap tercatat semua dan aplikasi tidak tersendat atau melambat. | Belum diuji runtime |
 | FX-03 | Saldo HUD bergulir; menembus Rp1Jt/Rp10Jt/... untuk pertama kali dalam sesi memicu perayaan sekali; membuka aplikasi tidak memicu perayaan. | Belum diuji runtime |
 | FX-04 | Shop: baris belum terjangkau menampilkan bilah tabungan; kilau muncul saat baris menjadi terjangkau; beli usaha memancarkan koin dan "+1"; upgrade memicu "UPGRADE!" dan konfeti dari baris yang benar. | Belum diuji runtime |
-| FX-05 | Judi: gulungan berhenti berurutan; 777 hanya untuk jackpot, tiga sama untuk menang, campuran untuk kalah; saldo HUD baru berubah setelah gulungan berhenti; pindah tab saat berputar tidak membuat HUD membeku. | Belum diuji runtime |
+| FX-05 | Gacha: engkol, kapsul jatuh, detak, warna naik, lalu terbuka tanpa tersendat; Epik dan Legendaris lebih meriah; tarikan 10× berakhir dengan ringkasan; ketukan melewati; saldo HUD baru berubah setelah ditutup. | Belum diuji runtime |
 | FX-06 | Langit Main: bintang berkelip, bintang jatuh sesekali, celengan bernapas dan berkedip; koin pemasukan jatuh saat ada usaha. | Belum diuji runtime |
-| FX-07 | Dengan Animasi game mati atau "Hapus animasi" aktif: tidak ada partikel, getar layar, kilatan, gulungan berputar, atau langit bergerak; hasil judi langsung tampil; getaran sentuh mengikuti pengaturan sistem. | Belum diuji runtime |
+| FX-07 | Dengan Animasi game mati atau "Hapus animasi" aktif: tidak ada partikel, getar layar, kilatan, gulungan berputar, atau langit bergerak; hasil gacha langsung tampil; getaran sentuh mengikuti pengaturan sistem. | Belum diuji runtime |
 | VIS-01 | Ikon aplikasi di launcher (bulat dan kotak) menampilkan celengan pixel dan langit malam tanpa terpotong; Android 7 memakai bitmap yang sama. | Belum diperiksa di launcher |
-| VIS-02 | Tombol (KETUK, taruhan, VIP, bagikan, tab Toko, kampus) tampak sebagai tuts timbul; saat ditekan muka dan labelnya turun; tombol nonaktif abu-abu. | Belum diuji runtime |
-| VIS-03 | HUD: saldo di layar gelap dengan koin yang berputar sesekali dan berputar cepat saat pemasukan besar; chip pendapatan hijau; badge 2× tidak membuat saldo terpotong di layar 320dp. | Belum diuji runtime |
+| VIS-02 | Tombol (KETUK, gacha, bagikan, tab Toko, kampus) tampak sebagai tuts timbul; saat ditekan muka dan labelnya turun; tombol nonaktif abu-abu. | Belum diuji runtime |
+| VIS-03 | HUD: saldo di layar gelap dengan koin yang berputar sesekali dan berputar cepat saat pemasukan besar; chip pendapatan hijau; badge 2X tidak membuat saldo terpotong di layar 320dp. | Terpotong di HP 360dp (laporan 7 Des 2026); teks yang mengecil otomatis lulus build 8 Des 2026, belum diuji runtime |
+| VIS-09 | Di layar 360dp: saldo dan laju utuh dengan buff kampus aktif dan mati; panel kampus rapi (judul dan keterangan singkat) saat mati, di luar kampus, dan aktif. Dengan font sistem diperbesar, nominal mengecil dan tidak terpotong, termasuk di Gacha dan grid Pencapaian. | Lebar teks dihitung untuk 320–411dp pada font 1,0 dan 1,3; build lulus 8 Des 2026; belum diuji runtime |
 | VIS-04 | Main: celengan baru utuh di atas tumpukan koin dan sejajar dengan cakrawala; sorotan berada di belakang celengan; awan bergeser; celengan tersenyum saat diketuk; meter combo terisi sampai bonus ke-50. | Belum diuji runtime |
 | VIS-05 | Usaha: kartu terjangkau berwarna aksen dan turun saat ditekan; kartu belum terjangkau abu-abu dengan ikon pudar dan bilah tabungan; upgrade dimiliki hijau dengan centang; setiap kartu usaha menampilkan "×N" dalam kotak gelap yang terbaca utuh (×0 abu-abu, ≥1 emas), bertambah dan berdenyut setelah membeli; membeli beruntun sampai ×10/×100 tidak membuat angka terpotong; nama/harga tidak terpotong di layar 320dp. | Belum diuji runtime |
-| VIS-06 | Judi: papan nama dan lampu berjalan, tuas tertarik saat memutar, blur gerak lalu berhenti berurutan; sel garis bayar dan papan nama berkedip saat menang; panel VIP terkunci bergembok sebelum dibeli. | Belum diuji runtime |
+| VIS-06 | Gacha: mesin kapsul, kartu koleksi, siluet pet yang belum dimiliki, dan foto wujud manusia tampil tajam di GELAP dan TERANG. | Belum diuji runtime |
 | VIS-07 | Rekor: pita bagian berwarna dengan ikon, baris berselang-seling, sakelar pixel Animasi game dapat diketuk dan dibaca TalkBack sebagai sakelar. | Belum diuji runtime |
 | VIS-08 | Laju frame tetap mulus di layar Main saat langit beranimasi dan ketukan cepat (bandingkan dengan FX-02). | Belum diuji runtime |
 | COMBO-01 | Ketukan ke-50 dan ke-100 beruntun (jeda ≤ 0,65 detik) menambah saldo sebesar hadiah ketukan + 10× hadiah ketukan, juga saat buff kampus 2× aktif; ketukan lain tidak; KLIK CELENGAN di Rekor hanya bertambah satu per ketukan; jeda lebih dari 0,65 detik mereset kombo. | Build lulus 4 Des 2026; belum diuji runtime |
@@ -118,7 +123,7 @@ Ditambahkan 5 Des 2026 untuk Teori 4/Praktek 4, Teori 9/Praktek 10, dan Teori 11
 | FCM-01 | Build tanpa `app/google-services.json`: sakelar Notifikasi pengumuman nonaktif dengan keterangan "belum disiapkan"; game dan fitur lain berjalan normal. | Build lulus 5 Des 2026; belum diuji runtime |
 | FCM-02 | Dengan `google-services.json` asli: sakelar mati secara bawaan. Menyalakannya di Android 13+ memunculkan dialog izin notifikasi; menolak mengembalikan sakelar ke mati dengan Toast. Setelah izin diberikan, token tampil terpotong dan SALIN TOKEN menyalinnya. Status topik tampil "mendaftar…" lalu berubah menjadi "terdaftar"; membuka Rekor lagi tetap menampilkan "terdaftar". | Belum diuji di HP. Build dengan berkas asli lulus 5 Des 2026; status topik ditambahkan 5 Des |
 | FCM-03 | Firebase console → Messaging ke topik `pengumuman` saat aplikasi di background: notifikasi tampil dengan ikon lonceng dan warna emas di channel "Pengumuman"; mengetuknya membuka game. | Sebagian 5 Des 2026: pengguna melaporkan pengiriman dari Firebase console berhasil ("dua-duanya"). Belum dirinci apakah itu pesan uji ke token dan pesan topik, atau background dan foreground; perangkat dan versi Android tidak dicatat |
-| FCM-04 | Pesan yang sama saat aplikasi di foreground tampil sebagai notifikasi lewat `GameMessagingService`. Data kustom `tab` = `shop` (atau `rekor`/`judi`/`main`) membuka tab itu saat notifikasi diketuk, baik aplikasi berjalan maupun tertutup. | Sebagian 5 Des 2026: pengguna melaporkan pengiriman dari Firebase console berhasil ("dua-duanya"). Belum dirinci apakah itu pesan uji ke token dan pesan topik, atau background dan foreground; perangkat dan versi Android tidak dicatat |
+| FCM-04 | Pesan yang sama saat aplikasi di foreground tampil sebagai notifikasi lewat `GameMessagingService`. Data kustom `tab` = `shop` (atau `rekor`/`gacha`/`judi`/`main`) membuka tab itu saat notifikasi diketuk, baik aplikasi berjalan maupun tertutup. | Sebagian 5 Des 2026: pengguna melaporkan pengiriman dari Firebase console berhasil ("dua-duanya"). Belum dirinci apakah itu pesan uji ke token dan pesan topik, atau background dan foreground; perangkat dan versi Android tidak dicatat |
 | FCM-05 | "Send test message" ke token yang disalin sampai ke perangkat ini. | Sebagian 5 Des 2026: pengguna melaporkan pengiriman dari Firebase console berhasil ("dua-duanya"). Belum dirinci apakah itu pesan uji ke token dan pesan topik, atau background dan foreground; perangkat dan versi Android tidak dicatat |
 | FCM-06 | Mematikan sakelar: pesan berikutnya ke topik tidak lagi tampil. Logcat tidak mencetak nilai token, dan token tidak muncul di permintaan Supabase. | Belum diuji di HP; build dengan berkas asli lulus 5 Des 2026 |
 | FCM-07 | Pengumuman dari server: memanggil Edge Function `kirim-pengumuman` dengan isi job (`net.http_post` di SQL Editor) mendapat HTTP 200 dan `name` pesan. Di HP dengan sakelar aktif dan status "terdaftar", notifikasi "Piggy bank merindukanmu! T__T" tampil di background dan foreground; mengetuknya membuka tab Main. | Lulus 6 Des 2026 di Itel P55 5G (Android 13) dengan baterai aplikasi "Tanpa batasan"; semua lewat panggilan `net.http_post` manual dengan HTTP 200 dari FCM. Notifikasi tampil saat aplikasi terbuka (Tes 1), di latar belakang setelah Home (Tes 2), dan setelah diusap dari daftar terbaru (Tes 3). Tidak tampil setelah layar HP mati lama: pesan pertama pukul 00.19 WIB, dan Tes 4 pukul 00.42 WIB setelah layar dikunci ±12 menit. Tes 4 baru tampil ketika pengguna membuka aplikasi: pesan sudah sampai ke HP, tetapi aplikasi baru memprosesnya setelah berjalan. Tes 5 pukul 00.58 WIB, setelah baterai aplikasi diatur "Tanpa batasan" (auto-start tidak diubah) dan layar dikunci ±10 menit: notifikasi tampil tanpa membuka aplikasi. Jadi penyebabnya pembatasan baterai bawaan itel OS. Satu kali uji, ±10 menit. Ketuk notifikasi → tab Main belum dicatat |
@@ -147,11 +152,11 @@ Ditambahkan 5 Des 2026 untuk Teori 4/Praktek 4, Teori 9/Praktek 10, dan Teori 11
 | ID | Skenario | Status |
 |---|---|---|
 | BONUS-01 | Di Main, koin muncul sendiri kira-kira setiap 4–5 detik di posisi acak, paling banyak dua sekaligus. Koin tidak menutupi badan celengan, pelat KETUK, panel kampus, atau chip buff, dan hilang sendiri sekitar 4 detik kemudian (berkedip di detik terakhir). | Build lulus 6 Des 2026; belum diuji runtime |
-| BONUS-02 | Koin biasa berwarna perak dan semua koin bonus berbingkai gelap, sehingga jelas berbeda dari tumpukan koin emas celengan di GELAP dan TERANG. Mengetuk koin biasa menambah saldo 2× nilai ketukan dengan "+Rp…" dan bunyi. Jumlah ketukan di Rekor tidak bertambah. Ketukan cepat pada celengan tidak tercuri oleh koin. | Belum diuji runtime |
+| BONUS-02 | Koin biasa berwarna perak dan semua koin bonus berbingkai gelap, sehingga jelas berbeda dari tumpukan koin emas celengan di GELAP dan TERANG. Mengetuk koin biasa menambah saldo 5× nilai ketukan dengan "+Rp…" dan bunyi. Jumlah ketukan di Rekor tidak bertambah. Ketukan cepat pada celengan tidak tercuri oleh koin. | Belum diuji runtime |
 | BONUS-03 | Kira-kira satu dari lima koin adalah koin emas yang lebih besar dengan halo berdenyut. Mengetuknya menampilkan nama buff (LEMBUR!, GAJIAN!, atau REZEKI NOMPLOK!) beserta rinciannya. | Belum diuji runtime |
-| BONUS-04 | LEMBUR: pelat KETUK menjadi oranye dan nilainya ×5 selama 15 detik, termasuk "+Rp" dan bonus combo. GAJIAN: laju HUD ×3 selama 30 detik. Chip di pojok kiri atas Main menampilkan buff aktif dengan meter yang mengosong. Setelah waktunya habis, chip hilang dan nilai kembali normal. REZEKI NOMPLOK langsung menambah saldo. | Belum diuji runtime |
+| BONUS-04 | LEMBUR: pelat KETUK menjadi oranye dan nilainya ×10 selama 15 detik, termasuk "+Rp" dan bonus combo. GAJIAN: laju HUD ×6 selama 30 detik. Chip di pojok kiri atas Main menampilkan buff aktif dengan meter yang mengosong. Setelah waktunya habis, chip hilang dan nilai kembali normal. REZEKI NOMPLOK langsung menambah saldo sebesar 150 detik pemasukan, atau minimal 50× nilai ketukan. | Belum diuji runtime |
 | BONUS-05 | Setelah sekitar setengah menit bermain, sesekali muncul koin cyan Hujan Koin (biasanya dalam dua menit pertama). Mengetuknya membuka Kejar Koin (RUSH-01). Setelah itu tidak ada Hujan Koin lagi minimal dua menit. | Belum diuji runtime |
-| BONUS-06 | Buff tidak memengaruhi judi (hadiah slot), nilai koin Kejar Koin, harga atau pendapatan di Shop, angka Statistik, maupun pencapaian buff kampus. Meninggalkan aplikasi (Home) menghapus buff; pemasukan saat ditinggal dan pemasukan offline tidak dikali buff. | Belum diuji runtime |
+| BONUS-06 | Buff tidak memengaruhi gacha, nilai koin Kejar Koin, harga atau pendapatan di Shop, angka Statistik, maupun pencapaian buff kampus. Meninggalkan aplikasi (Home) menghapus buff; pemasukan saat ditinggal dan pemasukan offline tidak dikali buff. | Belum diuji runtime |
 | BONUS-07 | Dengan animasi mati, koin tetap muncul dan dapat diketuk, tetapi diam (tidak berputar, memantul, atau berkedip). Koin emas menampilkan Toast nama buff sebagai pengganti efek. | Belum diuji runtime |
 | BONUS-08 | TalkBack membaca jenis koin (bonus, emas, Hujan Koin), membacakan buff yang didapat lewat Toast, dan membaca chip buff beserta sisa detiknya. Dengan ENGLISH, nama dan rincian buff berbahasa Inggris (OVERTIME, PAYDAY, WINDFALL, COIN SHOWER). | Belum diuji runtime |
 
@@ -175,7 +180,7 @@ Ditambahkan 5 Des 2026 untuk Teori 4/Praktek 4, Teori 9/Praktek 10, dan Teori 11
 | ACH-01 | Rekor menampilkan bagian PENCAPAIAN dengan "terbuka/15". BUKA PENCAPAIAN membuka layar Pencapaian; Back, tombol panah di bilah atas, atau berpindah tab kembali tanpa membuka layar itu lagi. | Build lulus 6 Des 2026; belum diuji runtime |
 | ACH-02 | Save lama: pencapaian yang sudah dicapai (mis. usaha pertama, total Rp1 juta) langsung terbuka tanpa efek beruntun, dengan satu Toast berisi jumlahnya. Membuka aplikasi lagi tidak menampilkan Toast itu lagi. | Belum diuji runtime |
 | ACH-03 | Butir baru (mis. ketukan ke-100, membeli upgrade pertama) memunculkan Toast "Pencapaian terbuka: …", suara, dan efek PENCAPAIAN!. Dengan animasi mati, Toast dan suara tetap ada tanpa efek. | Belum diuji runtime |
-| ACH-04 | Jackpot pertama: perayaan Jackpot! baru muncul setelah gulungan berhenti, tidak sebelum. Jackpot berikutnya tidak merayakan lagi. | Belum diuji runtime |
+| ACH-04 | Pet Legendaris pertama: perayaan pencapaian baru muncul setelah animasi gacha ditutup. Legendaris berikutnya tidak merayakan lagi. | Belum diuji runtime |
 | ACH-05 | Daftar: butir terbuka emas dengan waktu terbuka; butir terkunci redup dengan gembok, progres "x / y", dan meter yang bergerak saat bermain. Butir yang terbuka saat layar dibuka berubah sendiri (Flow). | Belum diuji runtime |
 | ACH-06 | Cari: mengetik sebagian judul (huruf besar/kecil bebas) menyaring daftar sambil mengetik; teks tanpa hasil menampilkan pesan tidak cocok; mengosongkan kolom menampilkan semua. Tanda `%` atau `_` dicari sebagai huruf biasa. | Belum diuji runtime |
 | ACH-07 | Status tetap setelah aplikasi ditutup dan dibuka lagi. Dengan ENGLISH, judul, deskripsi, Toast, dan pencarian memakai teks Inggris. Pencapaian tidak mengubah saldo atau ekonomi. | Belum diuji runtime |
@@ -191,7 +196,7 @@ Ditambahkan 5 Des 2026 untuk Teori 4/Praktek 4, Teori 9/Praktek 10, dan Teori 11
 | THEME-03 | SISTEM: aplikasi gelap saat tema HP gelap dan terang saat tema HP terang, termasuk saat tema HP diganti ketika aplikasi terbuka. | Belum diuji runtime |
 | THEME-04 | Di TERANG, keempat tab, Peta Kampus, Kejar Koin, Pencapaian (daftar dan grid), detail item, Bagikan Statistik, dan dialog akun terbaca: teks, label tuts, HUD, tab bar, sakelar, meter, kartu Shop, dan teks pop efek. | Kontras dihitung dari nilai warna (6 Des 2026); belum dilihat di HP |
 | THEME-05 | Panggung Main di TERANG menampilkan langit siang, matahari, awan putih, dan gedung tanpa bintang; koin bonus, chip buff, combo, dan panel kampus di atasnya terbaca. | Belum diuji runtime |
-| THEME-06 | Kabinet dan mesin slot serta celengan tampil sama di GELAP dan TERANG. Ikon status bar dan navigation bar gelap di TERANG dan terang di GELAP. | Belum diuji runtime |
+| THEME-06 | Kabinet dan mesin gacha serta celengan tampil sama di GELAP dan TERANG. Ikon status bar dan navigation bar gelap di TERANG dan terang di GELAP. | Belum diuji runtime |
 | THEME-07 | Kombinasi bahasa dan tema (Indonesia/English × Gelap/Terang) dapat dipilih bebas; mengganti satu pilihan tidak mengubah yang lain. | Belum diuji runtime |
 
 ## Peta Kampus
@@ -214,7 +219,7 @@ Prasyarat: proyek Supabase sudah disiapkan sesuai [penyiapan Rekor Online](andro
 | ID | Skenario | Status |
 |---|---|---|
 | ONLINE-01 | Tanpa konfigurasi Supabase, REKOR ONLINE menampilkan "belum aktif" dan semua fitur lain berjalan. | Belum diuji runtime |
-| ONLINE-02 | Mode pesawat: game, klik, usaha, judi, dan save Room berfungsi; papan menampilkan pesan gagal dan COBA LAGI; COBA LAGI berhasil setelah internet kembali. | Belum diuji |
+| ONLINE-02 | Mode pesawat: game, klik, usaha, gacha, dan save Room berfungsi; papan menampilkan pesan gagal dan COBA LAGI; COBA LAGI berhasil setelah internet kembali. | Belum diuji |
 | ONLINE-03 | Tanpa login, papan memuat maksimal 100 baris urut skor tertinggi; tampil 10 baris dan LIHAT SEMUA; hanya nama tampilan dan skor yang terlihat (tanpa email). | Belum diuji |
 | ONLINE-04 | DAFTAR akun A mengirim email konfirmasi; membuka tautan di ponsel yang sama membuka game di tab Rekor dan langsung masuk. | Sebagian 5 Des 2026: log server mencatat email konfirmasi terkirim dan penukaran kode PKCE berhasil; tangkapan layar pengguna menunjukkan tab Rekor dalam keadaan masuk. Belum dicatat pengguna sebagai lulus |
 | ONLINE-05 | Sebelum email dikonfirmasi, MASUK ditolak dengan pesan "Email belum dikonfirmasi". | Belum diuji |

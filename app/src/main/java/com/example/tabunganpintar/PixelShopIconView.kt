@@ -283,38 +283,38 @@ internal enum class ShopPixelSymbol(val itemId: String, val sprite: PixelSprite)
             "...######..."
         )
     ),
-    VIP_CROWN(
+    GACHA_TICKET(
         "vip",
         PixelSprite(
             "............",
-            "*....*....*.",
-            "**..***..**.",
-            "***********.",
-            "*r***c***r*.",
-            "***********.",
-            "gggggggggg..",
             "............",
-            "#.#.###.###.",
-            "#.#..#..#.#.",
-            ".#...#..###.",
-            ".#..###.#..."
+            "############",
+            "#hhhhhhhhhh#",
+            "#hwhwwwhhhh#",
+            ".hwhwhwhwhw.",
+            ".hwhwhwhhwh.",
+            "#hwhwwwhwhw#",
+            "#hhhhhhhhhh#",
+            "############",
+            "ssssssssssss",
+            "............"
         )
     ),
-    JACKPOT(
+    LUCKY_CLOVER(
         "jackpot",
         PixelSprite(
-            "..#########.",
-            ".#wwwwwwwww#",
-            ".#kkkkkkkkk#",
-            ".#wwwkwwwkww",
-            ".#rrrkrrrkrr",
-            ".#wwrkwwrkwr",
-            ".#wrwkwrwkwr",
-            ".#wrwkwrwkwr",
-            ".#kkkkkkkkk#",
-            ".#*w*w*w*w*#",
-            ".###########",
-            "..sssssssss."
+            "..nnn..nnn..",
+            ".nnnnnnnnnn.",
+            ".nn+nnnn+nn.",
+            ".nnnnNNnnnn.",
+            "..nnNNNNnn..",
+            "..nnNNNNnn..",
+            ".nnnnNNnnnn.",
+            ".nn+nnNn+nn.",
+            ".nnnnnNNnnn.",
+            "..nnn..NNn..",
+            "........NN..",
+            ".........NN."
         )
     ),
     CAT(

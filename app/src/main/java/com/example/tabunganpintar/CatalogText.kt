@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 
 /**
- * Player-facing names and texts for catalog items and slot outcomes, from string resources so they
+ * Player-facing names and texts for catalog items and gacha pets, from string resources so they
  * follow the chosen language (res/values or res/values-en). The game rules in [IncrementalGame] keep
  * working with stable IDs and enums and never depend on this text.
  */
@@ -53,16 +53,35 @@ internal object CatalogText {
     fun description(context: Context, spec: UpgradeSpec): String =
         upgradeTexts(spec.id).second.let { if (it != 0) context.getString(it) else spec.description }
 
-    /** Result title shown on the Judi screen. */
-    fun title(context: Context, result: GambleResult): String = context.getString(
-        when {
-            result.insured -> R.string.outcome_insured_loss
-            else -> when (result.outcome) {
-                GambleOutcome.OPENING_BONUS -> R.string.outcome_opening_bonus
-                GambleOutcome.LOSS -> R.string.outcome_loss
-                GambleOutcome.WIN -> R.string.outcome_win
-                GambleOutcome.JACKPOT -> R.string.outcome_jackpot
-            }
-        }
-    )
+    @StringRes
+    fun species(petId: String): Int = when (petId) {
+        "kapas" -> R.string.pet_kapas_species
+        "mizu" -> R.string.pet_mizu_species
+        "lili" -> R.string.pet_lili_species
+        "sora" -> R.string.pet_sora_species
+        else -> R.string.pet_zamrud_species
+    }
+
+    @StringRes
+    fun petName(petId: String): Int = when (petId) {
+        "kapas" -> R.string.pet_kapas
+        "mizu" -> R.string.pet_mizu
+        "lili" -> R.string.pet_lili
+        "sora" -> R.string.pet_sora
+        else -> R.string.pet_zamrud
+    }
+
+    @StringRes
+    fun rarity(rarity: PetRarity): Int = when (rarity) {
+        PetRarity.COMMON -> R.string.rarity_common
+        PetRarity.RARE -> R.string.rarity_rare
+        PetRarity.EPIC -> R.string.rarity_epic
+        PetRarity.LEGENDARY -> R.string.rarity_legendary
+    }
+
+    /** A companion's bonus, e.g. "Ketukan +20% • Usaha +20%". */
+    fun bonus(context: Context, tap: Int, income: Int): String = listOfNotNull(
+        if (tap > 0) context.getString(R.string.pet_bonus_tap, tap) else null,
+        if (income > 0) context.getString(R.string.pet_bonus_income, income) else null
+    ).joinToString(" • ")
 }
