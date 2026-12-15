@@ -4,7 +4,7 @@ Game incremental native Kotlin dengan Android Views/XML untuk UAS Pemrograman Be
 
 ## Cara cepat mencoba (untuk dosen/penguji)
 
-**Pilihan 1: pasang APK (fitur paling lengkap).** Unduh `app-debug.apk` dari halaman [Releases](https://github.com/Keuhuhu/TabunganClicker/releases), pasang di HP Android 7.0 ke atas (izinkan pemasangan dari sumber tidak dikenal), lalu main. APK itu dibuild tim dengan konfigurasi online, jadi Rekor Online, Peta Kampus, dan notifikasi pengumuman ikut aktif.
+**Pilihan 1: pasang APK (fitur paling lengkap).** Unduh `TabunganClicker.apk` dari halaman [Releases](https://github.com/Keuhuhu/TabunganClicker/releases), pasang di HP Android 7.0 ke atas (izinkan pemasangan dari sumber tidak dikenal), lalu main. APK itu dibuild tim dengan konfigurasi online, jadi Rekor Online, Peta Kampus, dan notifikasi pengumuman ikut aktif.
 
 **Pilihan 2: build sendiri di Android Studio.**
 
