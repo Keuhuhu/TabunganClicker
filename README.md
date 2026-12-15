@@ -4,7 +4,20 @@ Game incremental native Kotlin dengan Android Views/XML untuk UAS Pemrograman Be
 
 ## Cara cepat mencoba (untuk dosen/penguji)
 
-**Pilihan 1: pasang APK (fitur paling lengkap).** Unduh `app-debug.apk` dari halaman [Releases](https://github.com/Keuhuhu/TabunganClicker/releases), pasang di HP Android 7.0 ke atas (izinkan pemasangan dari sumber tidak dikenal), lalu main. APK itu dibuild tim dengan konfigurasi online, jadi Rekor Online, Peta Kampus, dan notifikasi pengumuman ikut aktif.
+**Pilihan 1: pasang APK (fitur paling lengkap).** Unduh `TabunganClicker.apk` dari halaman [Releases](https://github.com/Keuhuhu/TabunganClicker/releases), pasang di HP Android 7.0 ke atas (izinkan pemasangan dari sumber tidak dikenal), lalu main. APK itu dibuild tim dengan konfigurasi online dan musik, jadi Rekor Online, Peta Kampus, notifikasi pengumuman, dan musik latar ikut aktif.
+
+Di emulator Android Studio:
+
+1. Buka Device Manager, lalu buat atau jalankan emulator dengan image **Google Play** (ber-ikon Play Store). Lokasi, peta, dan notifikasi membutuhkan Google Play services.
+2. Seret `TabunganClicker.apk` ke jendela emulator. Aplikasi terpasang tanpa build. Bila emulator sudah berisi versi hasil Run dari kode, uninstall dulu, karena tanda tangan yang berbeda membuat pemasangan ditolak.
+3. Untuk mencoba buff GPS kampus, buka Extended Controls (⋯) → Location, isi koordinat, lalu tekan **Set Location**:
+   - Indralaya: `-3.2257, 104.6503`
+   - Bukit Besar: `-2.98542, 104.73236`
+
+   Setelah itu tekan tombol buff kampus di layar Main dan izinkan lokasi. Pemasukan menjadi 2×, dan Peta Kampus menandai area yang aktif.
+4. Emulator memakai internet laptop untuk Rekor Online, tile peta, dan notifikasi.
+
+Kode dibaca dan dibuild dari clone (Pilihan 2), sedangkan fitur lengkap dicoba dari APK. Keduanya bisa memakai emulator yang sama.
 
 **Pilihan 2: build sendiri di Android Studio.**
 
