@@ -1,6 +1,6 @@
 # Status proyek Android
 
-**Diperbarui:** 8 Desember 2026
+**Diperbarui:** 15 Desember 2026
 **Sumber status tunggal:** status game web ada di `../docs/project-status.md` dan tetap terpisah.
 
 ## Ringkasan
@@ -9,6 +9,7 @@ Port Android adalah game incremental native dengan layar Main, Usaha, Statistik,
 
 Pada 4 Desember 2026 cakupan materi Pemrograman Bergerak diperluas tanpa mengubah ekonomi, aturan judi, buff 2×, atau skema Room:
 - efek suara SoundPool dengan sakelar mute yang tersimpan;
+- musik latar MediaPlayer dengan slider volume yang tersimpan, playlist spesial berisi enam lagu, dan pencapaian rahasia pembuka lagu rahasia;
 - DATA TERSIMPAN di Rekor yang dibaca dari Room lewat Flow;
 - bahasa Indonesia/English lewat string resource;
 - Fused Location Provider dengan cadangan LocationManager.
@@ -135,6 +136,10 @@ Pendapatan menunjukkan hasil per unit per detik. Biaya adalah biaya dasar unit p
 
 | Tanggal | Pemeriksaan | Hasil |
 |---|---|---|
+| 15 Des 2026 | README Android: bagian "Cara cepat mencoba" untuk dosen/penguji (APK di Releases atau clone lalu Run, syarat Android Studio/AGP 9.5.3/API 37, daftar fitur yang mati tanpa konfigurasi). Salinan bersih berisi berkas yang terlihat Git saja (tanpa `local.properties`, `google-services.json`, dan musik), lalu `./gradlew assembleDebug` | BUILD SUCCESSFUL, APK 13 MB. Membuktikan repo dapat dibuild tanpa kunci; belum dijalankan di emulator. Di GitHub, `main` masih v0.0 dan belum ada Release, sampai pengguna mem-push `dev-kenzo`, menyamakan `main`, dan mengunggah APK. |
+| 8 Des 2026 | `assembleDebug lintDebug` setelah enam lagu playlist dan pencapaian rahasia | BUILD SUCCESSFUL, lint 0 error dan 44 peringatan; keenam lagu ada di APK (34 MB). Belum dicoba di perangkat. |
+| 8 Des 2026 | `assembleDebug lintDebug` setelah playlist spesial | BUILD SUCCESSFUL, lint 0 error dan 44 peringatan. Belum ada lagu playlist; belum dicoba di perangkat. |
+| 8 Des 2026 | `assembleDebug lintDebug` setelah musik latar dan perapian teks kartu gacha | BUILD SUCCESSFUL, lint 0 error dan 44 peringatan. Musik dan slider belum dicoba di perangkat. |
 | 8 Des 2026 | `assembleDebug lintDebug` setelah Gacha Pet | BUILD SUCCESSFUL, tanpa error lint. Hanya membuktikan kompilasi; animasi, suara, dan migrasi 6→7 belum dicoba di perangkat. |
 | 6 Des 2026 | Hadiah koin bonus dinaikkan: koin biasa 2× → 5× nilai ketukan; LEMBUR ×5 → ×10 (15 detik); GAJIAN ×3 → ×6 (30 detik); REZEKI NOMPLOK 60 → 150 detik pemasukan, minimal 20× → 50× ketukan. Kejar Koin tetap 10×. `./gradlew assembleDebug`, `./gradlew lintDebug` | BUILD SUCCESSFUL. Lint 0 error dan 46 peringatan, sama seperti sebelumnya. Teks chip dan pengumuman buff memakai konstanta, jadi tidak ada string yang berubah. Keseimbangan ekonomi belum dicoba di HP. |
 | 6 Des 2026 | Kejar Koin: hadiah 10× nilai ketukan (koin biasa di Main tetap 2×) dan poles tampilan (latar acak, `RushSkyView`, `RushHaloView`, hitung mundur, bilah waktu, efek, angka bergulir). `./gradlew assembleDebug`, `./gradlew lintDebug`, diff kunci string | BUILD SUCCESSFUL tanpa peringatan Kotlin di berkas Kejar Koin. Lint 0 error dan 46 peringatan, sama seperti sebelumnya. Kunci string id/en sama (443). Tampilan, kelancaran, dan bunyi belum dilihat di HP. |

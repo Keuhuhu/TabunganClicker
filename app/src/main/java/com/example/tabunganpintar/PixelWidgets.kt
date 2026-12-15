@@ -269,6 +269,44 @@ class PixelMeterView @JvmOverloads constructor(
     }
 }
 
+/** A SeekBar drawn as a recessed track with a green fill and a square pixel knob. */
+class PixelSeekBar(context: Context) : androidx.appcompat.widget.AppCompatSeekBar(context) {
+    private val paint = Paint().apply { isAntiAlias = false }
+    private val unit = context.pixelUnit()
+    private val track = insetFrame(context)
+    private val fillColor = context.getColor(R.color.green)
+    private val knob = PixelFrameDrawable(context).apply {
+        fillColor = context.getColor(R.color.frame)
+        borderColor = PixelPalette.darken(context.getColor(R.color.frame), 0.5f)
+        bevel = 1
+    }
+
+    init {
+        // The knob's center travels between the paddings, which is also how SeekBar maps touches.
+        setPadding(KNOB_HALF * unit, 0, KNOB_HALF * unit, 0)
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val middle = height / 2
+        val fraction = if (max > 0) progress.toFloat() / max else 0f
+        val along = ((width - paddingLeft - paddingRight) * fraction).toInt()
+        val x = if (layoutDirection == LAYOUT_DIRECTION_RTL) width - paddingRight - along else paddingLeft + along
+        track.setBounds(0, middle - 3 * unit, width, middle + 3 * unit)
+        track.draw(canvas)
+        paint.color = fillColor
+        val start = if (layoutDirection == LAYOUT_DIRECTION_RTL) width - 2 * unit else 2 * unit
+        canvas.drawRect(
+            minOf(start, x).toFloat(), (middle - unit).toFloat(), maxOf(start, x).toFloat(), (middle + unit).toFloat(), paint
+        )
+        knob.setBounds(x - KNOB_HALF * unit, middle - 5 * unit, x + KNOB_HALF * unit, middle + 5 * unit)
+        knob.draw(canvas)
+    }
+
+    private companion object {
+        const val KNOB_HALF = 4
+    }
+}
+
 /**
  * A setting row: label on the left, a pixel toggle on the right. The whole row is the switch for
  * touch and for screen readers.

@@ -127,6 +127,9 @@ Katalog memuat 15 usaha dan 10 upgrade. Harga dasar usaha ditetapkan 20% lebih r
 - Siklus hidup: dibuat di `onCreate`, `autoPause` di `onStop`, `autoResume` di `onStart`, `release` di `onDestroy`. Setelah dilepas, `play` diabaikan.
 - Ketukan cepat: ketukan berjarak kurang dari 45 ms dilewati, dan ketukan baru menghentikan stream ketukan sebelumnya, sehingga paling banyak satu bunyi ketukan yang berbunyi. Nada ketukan naik bersama combo lewat parameter rate SoundPool (1,0–1,5).
 - Pemicu: ketukan celengan dan bonus combo (Main), beli usaha dan upgrade (Usaha), engkol, detak, kenaikan warna, dan pembukaan kapsul (Gacha), serta tonggak saldo (HUD). Suara tidak bergantung pada sakelar animasi dan tidak mengubah hadiah atau peluang.
+- Musik latar: `GameMusic` memutar `assets/music/bgm.m4a` (opsional, diabaikan Git) berulang dengan `MediaPlayer` dan `prepareAsync`. Dibuat di `onCreate`, diputar di `onResume`, dijeda di `onStop`, dilepas di `onDestroy`; posisi lagu diingat selama proses hidup. Musik meminta audio focus, sehingga berhenti saat ada telepon atau aplikasi musik lain. Volume (`music_volume`, 0–100, bawaan 40) diatur lewat `PixelSeekBar` di Rekor; pada 0% musik berhenti dan audio focus dilepas. Sakelar Suara game hanya untuk efek.
+- Playlist spesial: `GameMusic` membaca nama file di `assets/music/playlist/`. Semua lagu diputar sekali sebelum diacak ulang; `OnCompletionListener` pindah ke lagu berikutnya dan lagu rusak dilewati. Sumber musik (`MusicSource`: GAME, PLAYLIST, SECRET) disimpan sebagai `music_source`; antrean dan posisi hanya di memori proses.
+- Pencapaian rahasia: `MainActivity.countSecretPress` menghitung ketukan tab Rekor (7 kali, jeda maksimal 2 detik, minimal 100 `gachaPulls`), dengan Toast hitung mundur pada 3 ketukan terakhir. Status `secret_unlocked` ada di SharedPreferences, di luar katalog dan tabel `achievements`. Hadiahnya lagu dari `assets/music/secret/`, tanpa efek pada ekonomi game.
 
 ## Buff kampus berdasarkan lokasi
 
@@ -402,6 +405,7 @@ Rekor Online tidak menyentuh Room. Skor berasal dari klien, sehingga tidak ada a
 - ShopDetailScreen.kt — `ShopItemDetailFragment` dengan `newInstance`/`arguments`.
 - GameNotifications.kt, GameMessagingService.kt — channel, topik, token, dan tampilan notifikasi FCM; `FirebaseMessagingService`.
 - GameSounds.kt — SoundPool dan synthesizer efek suara.
+- GameMusic.kt — musik latar MediaPlayer dan audio focus.
 - CatalogText.kt — nama/deskripsi katalog dan teks pet dari string resource.
 - PixelUi.kt — kit UI pixel (bingkai, tombol, helper teks/panel, aturan gerak) dan plumbing fragment.
 - PixelSprites.kt — palet sprite, `PixelSprite`, dan katalog `Sprites`.
@@ -445,6 +449,7 @@ Rekor Online tidak menyentuh Room. Skor berasal dari klien, sehingga tidak ada a
 | SharedPreferences | Animasi, suara, notifikasi, bahasa, tema, pilihan monitoring buff kampus, rekor Kejar Koin, dan tampilan daftar/grid Pencapaian; kunci sesi `ingat_saya`/`waktu_login` di berkas terpisah milik `SessionManager` |
 | String resource dan locale | Indonesia (`values/`) dan English (`values-en/`) lewat `AppCompatDelegate.setApplicationLocales` |
 | SoundPool | Efek suara 8-bit yang disintesis kode |
+| MediaPlayer | Musik latar berulang |
 | Intent | Intent eksplisit + extras ke `ShareStatsActivity`, hasil lewat `registerForActivityResult`; chooser `ACTION_SEND`; `PendingIntent` notifikasi |
 | Runtime permissions dan lokasi | Fused Location Provider (cadangan LocationManager) untuk buff pendapatan opsional di foreground; `lastLocation` segar untuk status awal; `distanceTo` untuk jarak ke area kampus terdekat |
 | Tema terang/gelap | Pilihan GELAP/TERANG/SISTEM di Rekor: `AppCompatDelegate.setDefaultNightMode` dari SharedPreferences saat app dibuka, `Theme.Material3.DayNight`, warna bernama sama di `values/` dan `values-night/` |

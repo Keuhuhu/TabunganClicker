@@ -144,7 +144,7 @@
     <string name="gacha_companion_rest">Ketuk untuk mengistirahatkan %1$s</string>
     <string name="gacha_portrait_description">Lihat wujud manusia %1$s</string>
     <string name="gacha_portrait_locked">Wujud manusia terkunci</string>
-    <string name="gacha_human_ready">WUJUD MANUSIA TERBUKA • SALINAN %1$d</string>
+    <string name="gacha_human_ready">SALINAN %1$d</string>
     <string name="gacha_close">TUTUP</string>
     <string name="gacha_done">SELESAI</string>
     <string name="gacha_again">TARIK LAGI %1$s</string>
@@ -202,6 +202,25 @@
     <string name="settings_animation_note">Matikan untuk menghentikan animasi ketukan, koin, kombo, hadiah, pembelian, mesin gacha, langit malam, dan perpindahan layar. Opsi \"Hapus animasi\" di pengaturan Android juga mematikannya.</string>
     <string name="settings_sound">Suara game</string>
     <string name="settings_sound_note">Efek suara 8-bit untuk ketukan, pembelian, dan mesin gacha. Volume mengikuti volume media.</string>
+    <string name="settings_music">Musik latar</string>
+    <string name="settings_music_volume">Musik latar: %1$d%%</string>
+    <string name="settings_music_off">Musik latar: MATI</string>
+    <string name="settings_music_note">Geser untuk mengatur volume musik; 0% mematikannya. Efek suara tidak ikut berubah.</string>
+    <string name="settings_playlist">PLAYLIST SPESIAL</string>
+    <string name="settings_playlist_note">Lagu pilihan pembuat game, diputar acak.</string>
+    <string name="settings_song_now">Lagu: %1$s</string>
+    <string name="settings_playlist_play">PUTAR PLAYLIST</string>
+    <string name="settings_song_stop">KEMBALI KE MUSIK GAME</string>
+    <string name="settings_playlist_next">LAGU BERIKUTNYA</string>
+    <string name="settings_song_missing">Lagunya menyusul di versi berikutnya.</string>
+    <string name="settings_secret">LAGU RAHASIA</string>
+    <string name="settings_secret_note">Hadiah karena menemukan rahasianya.</string>
+    <string name="settings_secret_play">PUTAR LAGU RAHASIA</string>
+    <string name="secret_title">RAHASIA TERBUKA</string>
+    <string name="secret_unlocked_toast">Pencapaian rahasia terbuka! Cek lagu rahasia di Pengaturan.</string>
+    <plurals name="secret_steps_toast">
+        <item quantity="other">%1$d ketukan lagi…</item>
+    </plurals>
     <string name="settings_theme">TEMA</string>
     <string name="settings_theme_dark">GELAP</string>
     <string name="settings_theme_light">TERANG</string>

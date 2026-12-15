@@ -50,10 +50,17 @@ class MainActivity : AppCompatActivity() {
     /** SoundPool effects, created in onCreate and released in onDestroy. */
     lateinit var sounds: GameSounds
         private set
+    /** Looping background music, created in onCreate and released in onDestroy. */
+    lateinit var music: GameMusic
+        private set
     private lateinit var bottomNav: BottomNavigationView
     /** Menu item ids of the four tabs, in bar order (also the order of the saved tab index). */
     private val tabIds = listOf(R.id.nav_home, R.id.nav_game, R.id.nav_history, R.id.nav_learn)
     private var selectedTabId = R.id.nav_home
+    /** Presses of the Rekor tab in a row, for the secret achievement. */
+    private var secretPresses = 0
+    private var lastSecretPressAt = 0L
+    private var secretToast: android.widget.Toast? = null
     private lateinit var hudBalance: TextView
     private lateinit var hudRate: TextView
     private lateinit var hudBoostBadge: TextView
@@ -131,6 +138,7 @@ class MainActivity : AppCompatActivity() {
         repository = GameRepository(GameDatabase.get(this).gameDao())
         achievements = AchievementRepository(GameDatabase.get(this).achievementDao())
         sounds = GameSounds(this).also { it.load(lifecycleScope) }
+        music = GameMusic(this)
         // Hardware volume keys adjust the game's (media) volume even between sounds.
         volumeControlStream = AudioManager.STREAM_MUSIC
         val restoredTab = savedInstanceState?.getInt(KEY_TAB_INDEX, -1) ?: -1
@@ -281,10 +289,12 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_learn -> showGacha()
                 else -> return@setOnItemSelectedListener false
             }
+            countSecretPress(item.itemId)
             true
         }
         // Peta Kampus, Kejar Koin, a Shop detail or Pencapaian open over this tab: tapping the tab again goes back to the tab.
         bottomNav.setOnItemReselectedListener { item ->
+            countSecretPress(item.itemId)
             if (supportFragmentManager.backStackEntryCount == 0) return@setOnItemReselectedListener
             bottomNav.findViewById<View>(item.itemId)?.performHapticFeedback(Haptics.TAP)
             supportFragmentManager.popBackStack()
@@ -332,6 +342,12 @@ class MainActivity : AppCompatActivity() {
         sounds.resume()
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Not in onStart: newer Android versions grant audio focus only to the app on top.
+        music.resume()
+    }
+
     override fun onStop() {
         // Pays up to now at the buffed rate, then drops the bonus-coin buffs before the away gap begins.
         if (tapBoostUntil != 0L || passiveBoostUntil != 0L) {
@@ -345,11 +361,13 @@ class MainActivity : AppCompatActivity() {
         }
         if (campusLocationMonitor.isRunning) campusLocationMonitor.stop()
         sounds.pause()
+        music.pause()
         super.onStop()
     }
 
     override fun onDestroy() {
         sounds.release()
+        music.release()
         super.onDestroy()
     }
 
@@ -816,11 +834,46 @@ class MainActivity : AppCompatActivity() {
         if (achievements.unlock(id)) heldAchievementCelebrations += spec
     }
 
-    /** A Toast for everyone, the milestone sound, and, with animations on, a short burst of pixel effects. */
+    /**
+     * The secret achievement, opened like Android's developer options: [SECRET_PRESSES] presses of the Rekor
+     * tab in a row, after [SECRET_PULLS] gacha pulls. Another tab or a pause starts the count again. Before
+     * enough pulls nothing shows, so the secret stays one. It unlocks the secret song in Rekor's settings.
+     */
+    private fun countSecretPress(tabId: Int) {
+        val now = SystemClock.uptimeMillis()
+        if (tabId != R.id.nav_history || now - lastSecretPressAt > SECRET_PRESS_GAP_MS) secretPresses = 0
+        if (tabId != R.id.nav_history) return
+        lastSecretPressAt = now
+        if (GamePreferences.secretUnlocked(this) || (gameState?.gachaPulls ?: 0L) < SECRET_PULLS) return
+        secretPresses++
+        val left = SECRET_PRESSES - secretPresses
+        secretToast?.cancel()
+        secretToast = null
+        if (left > 0) {
+            if (left <= SECRET_HINTS) {
+                secretToast = android.widget.Toast.makeText(
+                    this, resources.getQuantityString(R.plurals.secret_steps_toast, left, left), android.widget.Toast.LENGTH_SHORT
+                ).also { it.show() }
+            }
+            return
+        }
+        secretPresses = 0
+        GamePreferences.setSecretUnlocked(this)
+        // Rekor is on screen: its settings show the secret song at once.
+        music.onSongChange?.invoke()
+        celebrate(getString(R.string.secret_title), getString(R.string.secret_unlocked_toast))
+    }
+
     private fun celebrateAchievements(specs: List<AchievementSpec>) {
-        if (specs.isEmpty() || isFinishing || isDestroyed) return
+        if (specs.isEmpty()) return
         val titles = specs.joinToString(", ") { getString(it.titleRes) }
-        android.widget.Toast.makeText(this, getString(R.string.ach_unlocked_toast, titles), android.widget.Toast.LENGTH_LONG).show()
+        celebrate(getString(specs.first().titleRes), getString(R.string.ach_unlocked_toast, titles))
+    }
+
+    /** A Toast for everyone, the milestone sound, and, with animations on, a short burst of pixel effects. */
+    private fun celebrate(title: String, message: String) {
+        if (isFinishing || isDestroyed) return
+        android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
         sounds.play(Sfx.MILESTONE)
         if (!motionEnabled(this)) return
         val cx = fx.width / 2f
@@ -831,7 +884,7 @@ class MainActivity : AppCompatActivity() {
         fx.ring(cx, cy, getColor(R.color.orange), fx.width * 0.45f)
         fx.confetti(cx, cy, 40, 0.9f)
         fx.popText(cx, cy - big, getString(R.string.ach_popup_title), getColor(R.color.orange), small, life = 1.6f, rise = big)
-        fx.popText(cx, cy, getString(specs.first().titleRes), getColor(R.color.ink), big, life = 1.6f, rise = big)
+        fx.popText(cx, cy, title, getColor(R.color.ink), big, life = 1.6f, rise = big)
     }
 
     /** Marks [itemId] as the selected tab without calling the item listener again, and moves the gold key there. */
@@ -896,6 +949,10 @@ class MainActivity : AppCompatActivity() {
         private const val CAMPUS_MAP_ENTRY = "campus_map"
         private const val SHOP_DETAIL_ENTRY = "shop_detail"
         private const val ACHIEVEMENTS_ENTRY = "achievements"
+        private const val SECRET_PULLS = 100L
+        private const val SECRET_PRESSES = 7
+        private const val SECRET_HINTS = 3
+        private const val SECRET_PRESS_GAP_MS = 2_000L
         private const val COIN_RUSH_ENTRY = "coin_rush"
     }
 
