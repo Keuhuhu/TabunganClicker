@@ -144,7 +144,7 @@
     <string name="gacha_companion_rest">Tap to let %1$s rest</string>
     <string name="gacha_portrait_description">View the human form of %1$s</string>
     <string name="gacha_portrait_locked">Human form locked</string>
-    <string name="gacha_human_ready">HUMAN FORM OPEN • COPIES %1$d</string>
+    <string name="gacha_human_ready">COPIES %1$d</string>
     <string name="gacha_close">CLOSE</string>
     <string name="gacha_done">DONE</string>
     <string name="gacha_again">PULL AGAIN %1$s</string>
@@ -202,6 +202,26 @@
     <string name="settings_animation_note">Turn off to stop the tap, coin, combo, prize, purchase, gacha machine, night sky and screen change animations. Android\'s \"Remove animations\" option also turns them off.</string>
     <string name="settings_sound">Game sound</string>
     <string name="settings_sound_note">8-bit sound effects for taps, purchases and the gacha machine. Volume follows media volume.</string>
+    <string name="settings_music">Background music</string>
+    <string name="settings_music_volume">Background music: %1$d%%</string>
+    <string name="settings_music_off">Background music: OFF</string>
+    <string name="settings_music_note">Slide to set the music volume; 0% turns it off. Sound effects stay the same.</string>
+    <string name="settings_playlist">SPECIAL PLAYLIST</string>
+    <string name="settings_playlist_note">Songs picked by the game\'s maker, shuffled.</string>
+    <string name="settings_song_now">Song: %1$s</string>
+    <string name="settings_playlist_play">PLAY PLAYLIST</string>
+    <string name="settings_song_stop">BACK TO GAME MUSIC</string>
+    <string name="settings_playlist_next">NEXT SONG</string>
+    <string name="settings_song_missing">The song is coming in a later version.</string>
+    <string name="settings_secret">SECRET SONG</string>
+    <string name="settings_secret_note">Your reward for finding the secret.</string>
+    <string name="settings_secret_play">PLAY SECRET SONG</string>
+    <string name="secret_title">SECRET FOUND</string>
+    <string name="secret_unlocked_toast">Secret achievement unlocked! Find the secret song in Settings.</string>
+    <plurals name="secret_steps_toast">
+        <item quantity="one">%1$d press left…</item>
+        <item quantity="other">%1$d presses left…</item>
+    </plurals>
     <string name="settings_theme">THEME</string>
     <string name="settings_theme_dark">DARK</string>
     <string name="settings_theme_light">LIGHT</string>

@@ -80,8 +80,8 @@ internal object CatalogText {
     }
 
     /** A companion's bonus, e.g. "Ketukan +20% • Usaha +20%". */
-    fun bonus(context: Context, tap: Int, income: Int): String = listOfNotNull(
+    fun bonus(context: Context, tap: Int, income: Int, separator: String = " • "): String = listOfNotNull(
         if (tap > 0) context.getString(R.string.pet_bonus_tap, tap) else null,
         if (income > 0) context.getString(R.string.pet_bonus_income, income) else null
-    ).joinToString(" • ")
+    ).joinToString(separator)
 }

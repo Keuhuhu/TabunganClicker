@@ -1,2 +1,5 @@
 /build
 google-services.json
+
+# Background music: third-party song, kept out of the public repository. The game is silent without it.
+/src/main/assets/music/

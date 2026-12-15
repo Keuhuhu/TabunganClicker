@@ -177,7 +177,7 @@ class GachaFragment : Fragment() {
         facts.addView(makePixelText(context, if (owned) name else getString(R.string.gacha_unknown), R.dimen.text_heading))
         val lines = listOfNotNull(
             if (owned) getString(CatalogText.species(spec.id)) else null,
-            CatalogText.bonus(context, Pets.tapBonus(state, spec), Pets.incomeBonus(state, spec)),
+            CatalogText.bonus(context, Pets.tapBonus(state, spec), Pets.incomeBonus(state, spec), separator = "\n"),
             if (human) getString(R.string.gacha_human_ready, copies) else getString(R.string.gacha_copies, copies, Pets.HUMAN_COPIES)
         )
         facts.addView(makeText(context, lines.joinToString("\n"), R.dimen.text_caption).apply { setTextColor(context.getColor(R.color.muted)) })

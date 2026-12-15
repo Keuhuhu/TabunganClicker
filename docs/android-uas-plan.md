@@ -44,6 +44,7 @@ Perubahan berlaku untuk port Android. Game browser di root repo tetap berdiri se
   - Token dapat disalin untuk pesan uji, tetapi tidak dikirim ke server mana pun. Mematikan sakelar keluar dari topik dan menghapus token.
   - Tanpa `app/google-services.json` saat build, sakelar nonaktif dengan keterangan "belum disiapkan".
 - Efek suara 8-bit memakai SoundPool. Sakelar Suara game (aktif secara default) disimpan di SharedPreferences. Suara tidak mengubah hadiah atau peluang.
+- Musik latar memakai MediaPlayer dengan slider volume di Rekor; berkas lagu tidak ikut ke Git.
 - Bahasa Indonesia (bawaan) atau English dipilih dengan RadioGroup di layar Rekor dan disimpan di SharedPreferences. Teks berasal dari `values/strings.xml` dan `values-en/strings.xml`.
 - Layar Rekor menampilkan DATA TERSIMPAN yang dibaca dari Room lewat Flow.
 - Rekor Online di layar Rekor:

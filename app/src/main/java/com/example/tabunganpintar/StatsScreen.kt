@@ -19,6 +19,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.RadioGroup
+import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -190,6 +191,7 @@ class StatsFragment : Fragment() {
         batteryHint = null
         batteryButton = null
         achievementsCountView = null
+        host().music.onSongChange = null
         super.onDestroyView()
     }
 
@@ -301,6 +303,9 @@ class StatsFragment : Fragment() {
         settings.addView(caption(getString(R.string.settings_sound_note)))
         addSpace(settings, context, R.dimen.space_medium)
 
+        addMusicVolume(settings, context, caption)
+        addSpace(settings, context, R.dimen.space_medium)
+
         addNotificationSettings(settings, context, caption)
         addSpace(settings, context, R.dimen.space_medium)
 
@@ -331,6 +336,99 @@ class StatsFragment : Fragment() {
         addSpace(settings, context, R.dimen.space_xs)
         settings.addView(caption(getString(R.string.settings_language_note)))
         content.addView(settings)
+    }
+
+    /** Background music volume in steps of 5%; heard at once, saved in SharedPreferences, 0% is off. */
+    private fun addMusicVolume(settings: LinearLayout, context: Context, caption: (String) -> TextView) {
+        val label = makeText(context, "", R.dimen.text_body).apply { setTextColor(context.getColor(R.color.ink)) }
+        val showVolume = { volume: Int ->
+            label.text = if (volume == 0) getString(R.string.settings_music_off) else getString(R.string.settings_music_volume, volume)
+        }
+        val saved = GamePreferences.musicVolume(context)
+        showVolume(saved)
+        settings.addView(label)
+        val slider = PixelSeekBar(context).apply {
+            max = 100 / MUSIC_STEP
+            progress = saved / MUSIC_STEP
+            contentDescription = getString(R.string.settings_music)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                    if (!fromUser) return
+                    val volume = progress * MUSIC_STEP
+                    showVolume(volume)
+                    GamePreferences.setMusicVolume(context, volume)
+                    host().music.volume = volume
+                }
+
+                override fun onStartTrackingTouch(bar: SeekBar) = Unit
+                override fun onStopTrackingTouch(bar: SeekBar) = Unit
+            })
+        }
+        settings.addView(slider, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dimenPx(R.dimen.touch_target)))
+        settings.addView(caption(getString(R.string.settings_music_note)))
+        addSongChoices(settings, context, caption) {
+            // Choosing a song at 0% would play nothing: go back to the default volume.
+            if (host().music.volume == 0) {
+                val volume = GamePreferences.DEFAULT_MUSIC_VOLUME
+                GamePreferences.setMusicVolume(context, volume)
+                host().music.volume = volume
+                slider.progress = volume / MUSIC_STEP
+                showVolume(volume)
+            }
+        }
+    }
+
+    /**
+     * PLAYLIST SPESIAL, left out when the build has no playlist songs, and LAGU RAHASIA, hidden until the
+     * secret achievement is unlocked. Each has its current song and a button that plays it or goes back to
+     * the game's own song; the playlist can also skip.
+     */
+    private fun addSongChoices(settings: LinearLayout, context: Context, caption: (String) -> TextView, makeAudible: () -> Unit) {
+        val music = host().music
+        val refreshers = mutableListOf<() -> Unit>()
+        fun section(source: MusicSource, title: Int, note: Int, play: Int, visible: () -> Boolean): LinearLayout {
+            val box = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+            addSpace(box, context, R.dimen.space_medium)
+            box.addView(makePixelText(context, getString(title), R.dimen.text_label).apply { setTextColor(context.getColor(R.color.ink)) })
+            val status = caption("").also(box::addView)
+            addSpace(box, context, R.dimen.space_small)
+            val toggle = makeButton(context, "") {
+                val wanted = if (music.source == source) MusicSource.GAME else source
+                GamePreferences.setMusicSource(context, wanted)
+                music.play(wanted)
+                if (wanted == source) makeAudible()
+            }.also(box::addView)
+            refreshers += {
+                val on = music.source == source
+                val available = music.isAvailable(source)
+                box.visibility = if (visible()) View.VISIBLE else View.GONE
+                status.text = when {
+                    on -> getString(R.string.settings_song_now, music.songTitle.orEmpty())
+                    available -> getString(note)
+                    else -> getString(R.string.settings_song_missing)
+                }
+                toggle.text = getString(if (on) R.string.settings_song_stop else play)
+                toggle.visibility = if (available) View.VISIBLE else View.GONE
+            }
+            settings.addView(box)
+            return box
+        }
+        if (music.isAvailable(MusicSource.PLAYLIST)) {
+            val box = section(
+                MusicSource.PLAYLIST, R.string.settings_playlist, R.string.settings_playlist_note, R.string.settings_playlist_play
+            ) { true }
+            val next = makeButton(context, getString(R.string.settings_playlist_next)) { music.next() }
+            box.addView(next, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = context.dimenPx(R.dimen.space_small)
+            })
+            refreshers += { next.visibility = if (music.source == MusicSource.PLAYLIST) View.VISIBLE else View.GONE }
+        }
+        section(MusicSource.SECRET, R.string.settings_secret, R.string.settings_secret_note, R.string.settings_secret_play) {
+            GamePreferences.secretUnlocked(context)
+        }
+        val refresh = { refreshers.forEach { it() } }
+        refresh()
+        music.onSongChange = refresh
     }
 
     /**
@@ -601,6 +699,7 @@ class StatsFragment : Fragment() {
 
     private companion object {
         const val ROLL_MILLIS = 650L
+        const val MUSIC_STEP = 5
     }
 }
 

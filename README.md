@@ -2,6 +2,32 @@
 
 Game incremental native Kotlin dengan Android Views/XML untuk UAS Pemrograman Bergerak. APK memakai Rupiah virtual, gacha pet, dan progres lokal di Room. Tersedia efek suara 8-bit (SoundPool) dan bahasa Indonesia/English. Proyek Android berada di folder ini dan terpisah dari game browser di root repo; APK tidak memakai WebView. Sejak 5 Desember 2026, nama yang tampil di launcher, teks yang dibagikan, dan deskripsi kanal notifikasi adalah **Tabungan Clicker**, agar berbeda dari game browser. Nama paket tetap `com.example.tabunganpintar`. Fitur online hanya dua dan keduanya opsional: **Rekor Online** (Supabase) dan **notifikasi pengumuman** (Firebase Cloud Messaging). Permainan dan save tetap berjalan tanpa internet.
 
+## Cara cepat mencoba (untuk dosen/penguji)
+
+**Pilihan 1: pasang APK (fitur paling lengkap).** Unduh `app-debug.apk` dari halaman [Releases](https://github.com/Keuhuhu/TabunganClicker/releases), pasang di HP Android 7.0 ke atas (izinkan pemasangan dari sumber tidak dikenal), lalu main. APK itu dibuild tim dengan konfigurasi online, jadi Rekor Online, Peta Kampus, dan notifikasi pengumuman ikut aktif.
+
+**Pilihan 2: build sendiri di Android Studio.**
+
+1. Clone repo: `git clone https://github.com/Keuhuhu/TabunganClicker.git`
+2. Di Android Studio, pilih File → Open, lalu buka folder `TabunganClicker` hasil clone (folder yang berisi `settings.gradle.kts`). Tidak ada subfolder `android/` di repo ini.
+3. Tunggu Gradle Sync selesai. Sync pertama perlu internet untuk mengunduh Gradle dan dependensi. Bila diminta, pasang SDK Platform Android API 37. Android Studio membuat `local.properties` (lokasi SDK) sendiri.
+4. Pilih emulator atau HP, lalu tekan Run.
+
+Syarat: Android Studio versi baru yang mendukung Android Gradle Plugin 9.5.3 dan Gradle 9.6 (proyek dikembangkan dengan Android Studio 2026.2.2). Versi lama akan menolak proyek dengan pesan versi AGP tidak didukung; perbarui lewat Help → Check for Updates. JDK bawaan Android Studio sudah cukup. Untuk lokasi dan peta, pakai emulator dengan image **Google Play** atau **Google APIs**. Lokasi emulator bisa diatur di Extended Controls → Location.
+
+Build sendiri tidak perlu kunci apa pun dan sudah memuat seluruh game: ketuk celengan dan COMBO, Usaha, Gacha Pet, koin bonus dan Kejar Koin, Pencapaian, Rekor dan Bagikan Statistik, save Room, buff GPS kampus, efek suara, bahasa, serta tema. Empat bagian memakai konfigurasi milik tim yang sengaja tidak disimpan di Git, sehingga pada build sendiri hanya menampilkan pesan "belum aktif":
+
+| Bagian | Tanpa konfigurasi | Yang dibutuhkan |
+|---|---|---|
+| Rekor Online | "Rekor online belum aktif di build ini" | `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` di `local.properties` |
+| Peta Kampus | "Peta belum aktif" (buff kampus tetap berjalan) | `MAPS_API_KEY` di `local.properties`, terdaftar untuk SHA-1 perangkat build |
+| Notifikasi pengumuman | Sakelar menampilkan "Belum disiapkan" | `app/google-services.json` dari Firebase |
+| Musik latar | Game berjalan tanpa musik | Berkas lagu di `app/src/main/assets/music/` (tidak dibagikan karena izin lagu) |
+
+Penyiapan lengkap tiap bagian ada di [Mulai](#mulai). Untuk mencoba semuanya tanpa menyiapkan kunci, pakai Pilihan 1.
+
+## Tampilan
+
 Tampilan bawaan bergaya "arcade malam" pixel retro (versi siang tersedia lewat pilihan TEMA): warna datar (navy, slate, emas, cyan, hijau) yang disambung dengan dithering papan catur, bukan gradien halus. Panel memakai bingkai pixel dengan sudut bertangga dua langkah dan bevel (tepi terang di kiri-atas, gelap di kanan-bawah). Tombol adalah "tuts arcade" dengan sisi tebal yang benar-benar turun saat ditekan; label ikut turun. Teks pixel punya bayangan keras setebal satu pixel font. Satu unit pixel = 3dp; semua garis, langkah sudut, sisi tuts, dan bayangan memakai unit ini.
 
 - **HUD uang** di atas setiap layar: saldo dalam layar tersembunyi (inset) dengan koin pixel yang berputar, chip hijau pendapatan per detik, dan badge 2X saat buff kampus aktif, di atas rel emas berpaku.
@@ -54,6 +80,7 @@ Setiap usaha dan upgrade memiliki ikon pixel art 12×12 multi-warna yang unik, d
 - **Notifikasi pengumuman (Firebase Cloud Messaging):** mati secara bawaan. Setelah dinyalakan di Rekor → PENGATURAN (Android 13+ meminta izin notifikasi), perangkat masuk topik `pengumuman`, sehingga pesan dari Firebase console sampai sebagai notifikasi. Data `tab` pada pesan (`main`, `shop`, `rekor`, `gacha`; `judi` dari versi lama tetap membuka Gacha) membuka tab itu saat notifikasi diketuk. Setiap hari pukul 12:00 WIB, server Supabase mengirim pengumuman otomatis "Piggy bank merindukanmu! T__T" ke topik itu lewat FCM HTTP v1 (Edge Function `kirim-pengumuman` yang dipanggil `pg_cron`). Token FCM ditampilkan dengan tombol SALIN TOKEN untuk pesan uji. Di bawahnya, Rekor merekomendasikan agar baterai aplikasi diatur ke "Tanpa batasan", dengan tombol BUKA INFO APLIKASI, dan berubah hijau setelah diatur. Token tidak dikirim ke server mana pun, karena server hanya mengirim ke topik. Fitur ini hanya aktif bila APK dibuild dengan `app/google-services.json`.
 - Animasi ketukan, koin, kombo, hadiah, pembelian, mesin gacha, langit malam, dan perpindahan layar dapat dimatikan melalui layar Rekor; opsi "Hapus animasi" di Android juga dihormati.
 - **Efek suara (SoundPool):** ketukan celengan (nadanya naik bersama combo), bonus combo, beli usaha, upgrade, engkol, detak, dan pembukaan kapsul gacha, dan tonggak saldo. Bunyi disintesis oleh kode lalu dimuat ke SoundPool; tidak ada berkas audio. Ketukan cepat tidak menumpuk: paling banyak satu bunyi ketukan berbunyi dan ketukan yang berjarak kurang dari 45 ms dilewati. Sakelar Suara game di Rekor disimpan di SharedPreferences.
+- **Musik latar (MediaPlayer):** satu lagu berulang selama game terbuka. Slider volume di Rekor → Pengaturan (0–100%, bawaan 40%; 0% mematikan). Berkas `app/src/main/assets/music/bgm.m4a` tidak ada di Git; build tanpa berkas itu tidak memutar musik. PLAYLIST SPESIAL di bawah slider memutar acak lagu dari `app/src/main/assets/music/playlist/` (juga di luar Git) dan hanya tampil bila folder itu berisi lagu. Satu lagu rahasia (`assets/music/secret/`) dibuka lewat pencapaian rahasia.
 - **Bahasa:** INDONESIA (bawaan) atau ENGLISH dari layar Rekor. Semua teks keempat layar, HUD, tab bar, toast, dan deskripsi pembaca layar berasal dari `res/values/strings.xml` dan `res/values-en/strings.xml`. Pilihan disimpan lokal; Android 13+ juga menampilkannya di pengaturan bahasa per-aplikasi.
 - Lokasi buff kampus dibaca dengan Fused Location Provider (Google Play services). Perangkat tanpa Google Play services memakai `LocationManager` GPS sebagai cadangan. Aturan buff tidak berubah.
 - **Rekor Online (Supabase):**
@@ -69,8 +96,10 @@ Setiap usaha dan upgrade memiliki ikon pixel art 12×12 multi-warna yang unik, d
 
 ## Mulai
 
-1. Buka folder android/ melalui File → Open di Android Studio.
-2. Pilih Android SDK yang sudah terpasang dan setujui pemasangan SDK Platform/Build Tools yang diminta Gradle. Jangan masukkan local.properties ke version control.
+Syarat alat dan langkah dasar sama dengan [Cara cepat mencoba](#cara-cepat-mencoba-untuk-dosenpenguji). Langkah 3–6 di bawah opsional dan hanya diperlukan untuk menyalakan fitur online di build sendiri.
+
+1. Buka folder hasil clone (root repo, berisi `settings.gradle.kts`) melalui File → Open di Android Studio. Di workspace proyek induk Tabungan Pintar, folder ini adalah `android/`.
+2. Pilih Android SDK yang sudah terpasang dan setujui pemasangan SDK Platform API 37/Build Tools yang diminta Gradle. Android Studio menulis lokasi SDK ke `local.properties`; jangan masukkan berkas itu ke version control.
 3. Opsional, untuk Rekor Online: isi `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` di `local.properties` sesuai [penyiapan Rekor Online](docs/android-online-leaderboard.md). Jangan pernah memakai secret/service_role key; build sengaja gagal bila kunci seperti itu ditemukan. Tanpa kedua nilai, game tetap dibuild dan dimainkan seperti biasa.
 4. Opsional, untuk Peta Kampus:
    1. Di console.cloud.google.com, buat atau pilih proyek dan aktifkan billing (syarat Google Maps Platform).
@@ -109,6 +138,7 @@ Jika build berhasil, APK berada di app/build/outputs/apk/debug/app-debug.apk.
 
 ## Membagikan APK
 
+- APK uji untuk dosen/penguji dilampirkan di [GitHub Releases](https://github.com/Keuhuhu/TabunganClicker/releases). Build APK itu dari mesin pengembang yang memiliki `local.properties` lengkap, agar fitur online ikut aktif.
 - Bagikan `app/build/outputs/apk/debug/app-debug.apk` dari mesin yang SHA-1 debug keystore-nya terdaftar pada Maps API key. Kunci Maps, URL dan publishable key Supabase, serta konfigurasi Firebase dari `google-services.json` (bila ada) ikut tertanam di APK, jadi penerima mendapat Peta Kampus, Rekor Online, dan notifikasi pengumuman tanpa menyiapkan apa pun. Build release belum memiliki `signingConfig`, sehingga yang dibagikan adalah APK debug.
 - Syarat di ponsel penerima:
   - Google Play services, untuk peta dan lokasi Fused.
@@ -131,8 +161,9 @@ Jika build berhasil, APK berada di app/build/outputs/apk/debug/app-debug.apk.
 ## Lisensi aset
 
 - Pixel art celengan, koin, ikon, mesin gacha, latar, dan ikon aplikasi dibuat khusus untuk proyek ini dan digambar oleh kode. Animasi lima pet (`res/drawable-nodpi/pet_*.png`) dihasilkan skrip buatan Claude.
-- Foto wujud manusia (`portrait_*.png`) berasal dari gambar yang diberikan pengguna. Asal dan catatan izinnya ada di `LICENSES.md` pada repo induk.
-- Semua efek suara disintesis oleh `GameSounds.kt` (gelombang kotak, segitiga, dan noise) saat aplikasi berjalan, ditulis sebagai WAV di folder cache, lalu dimuat ke SoundPool. Tidak ada rekaman atau berkas audio pihak ketiga.
+- Foto wujud manusia (`portrait_*.png`) berasal dari gambar yang diberikan pengguna. Asal dan catatan izinnya dicatat di `LICENSES.md` proyek induk Tabungan Pintar, yang tidak ikut di repo GitHub ini.
+- Semua efek suara disintesis oleh `GameSounds.kt` (gelombang kotak, segitiga, dan noise) saat aplikasi berjalan, ditulis sebagai WAV di folder cache, lalu dimuat ke SoundPool.
+- Musik latar: "Fair N Square" oleh William Benckert, berkas dari pengguna. Izin pemakaian belum dikonfirmasi, jadi lagunya tidak ikut ke Git.
 
 - Font Silkscreen Bold (`app/src/main/res/font/silkscreen_bold.ttf`) © 2001 The Silkscreen Project Authors, dilisensikan di bawah SIL Open Font License 1.1. Teks lisensi lengkap ada di [licenses/Silkscreen-OFL.txt](licenses/Silkscreen-OFL.txt); file font juga memuat pemberitahuan hak cipta dan lisensinya. Sumber: repository resmi Google Fonts (`ofl/silkscreen`).
 

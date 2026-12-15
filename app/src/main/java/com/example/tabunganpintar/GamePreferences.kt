@@ -6,7 +6,7 @@ import androidx.core.content.edit
 import androidx.core.os.LocaleListCompat
 
 /**
- * Local settings in one SharedPreferences file: animation, sound, language, display theme, the campus boost opt-in,
+ * Local settings in one SharedPreferences file: animation, sound, music volume and source, the secret achievement, language, display theme, the campus boost opt-in,
  * the announcement notifications opt-in, the last Rekor Online display name, the Kejar Koin record, and Pencapaian's list or grid view. (The Supabase session lives in the library's own storage.)
  */
 object GamePreferences {
@@ -14,12 +14,17 @@ object GamePreferences {
     private const val KEY_ANIMATIONS_ENABLED = "animations_enabled"
     private const val KEY_CAMPUS_BOOST_ENABLED = "campus_boost_enabled"
     private const val KEY_SOUND_ENABLED = "sound_enabled"
+    private const val KEY_MUSIC_VOLUME = "music_volume"
+    private const val KEY_MUSIC_SOURCE = "music_source"
+    private const val KEY_SECRET_UNLOCKED = "secret_unlocked"
     private const val KEY_LANGUAGE = "language"
     private const val KEY_THEME = "theme"
     private const val KEY_ONLINE_NICKNAME = "online_nickname"
     private const val KEY_NOTIFICATIONS_ENABLED = "notifications_enabled"
     private const val KEY_COIN_RUSH_BEST = "coin_rush_best"
     private const val KEY_ACHIEVEMENTS_GRID = "achievements_grid"
+
+    const val DEFAULT_MUSIC_VOLUME = 40
 
     const val LANGUAGE_INDONESIAN = "id"
     const val LANGUAGE_ENGLISH = "en"
@@ -65,6 +70,31 @@ object GamePreferences {
 
     fun setSoundEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_SOUND_ENABLED, enabled).apply()
+    }
+
+    /** Background music volume, 0 (off) to 100. */
+    fun musicVolume(context: Context): Int = prefs(context).getInt(KEY_MUSIC_VOLUME, DEFAULT_MUSIC_VOLUME).coerceIn(0, 100)
+
+    fun setMusicVolume(context: Context, volume: Int) {
+        prefs(context).edit { putInt(KEY_MUSIC_VOLUME, volume) }
+    }
+
+    /** The game's own song by default. The secret song counts only once it is unlocked. */
+    fun musicSource(context: Context): MusicSource {
+        val saved = prefs(context).getString(KEY_MUSIC_SOURCE, null)
+        val source = MusicSource.entries.find { it.name == saved } ?: MusicSource.GAME
+        return if (source == MusicSource.SECRET && !secretUnlocked(context)) MusicSource.GAME else source
+    }
+
+    fun setMusicSource(context: Context, source: MusicSource) {
+        prefs(context).edit { putString(KEY_MUSIC_SOURCE, source.name) }
+    }
+
+    /** The secret achievement. It lives here, not in Room, so Pencapaian and its counter never show it. */
+    fun secretUnlocked(context: Context): Boolean = prefs(context).getBoolean(KEY_SECRET_UNLOCKED, false)
+
+    fun setSecretUnlocked(context: Context) {
+        prefs(context).edit { putBoolean(KEY_SECRET_UNLOCKED, true) }
     }
 
     /** Announcement notifications (Firebase Cloud Messaging) are off until the player turns them on. */
